@@ -10,20 +10,24 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class OfflinePersistenceTest {
-    @Test fun unacknowledgedResultsSurviveClosingAndReopeningDatabase() = runBlocking {
+    @Test fun progressAndHistorySurviveClosingAndReopeningDatabase() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val name = "familyfit-offline-test-${java.util.UUID.randomUUID()}.db"
         var db = Room.databaseBuilder(context, FamilyDatabase::class.java, name).build()
         try {
-            db.dao().queue(OutboxEntity("result-a", "member-a", "payload-original", 1))
-            db.dao().queue(OutboxEntity("result-a", "member-a", "must-not-overwrite", 2))
+            val progress = GymRecord(session = 5, position = 3, light = false, elapsedMs = 6350)
+            val recovery = progress.copy(id = 2, position = 4, elapsedMs = 0, recoveryUntilMs = 1234567890123L)
+            val active = progress.copy(id = 3, effortStartedAtMs = 1770000000000L)
+            db.dao().saveGym(active)
+            db.dao().saveGym(progress)
+            db.dao().saveGym(recovery)
+            db.dao().record(WorkoutRecord(title = "Tractions", details = "Basic-Fit"))
             db.close()
             db = Room.databaseBuilder(context, FamilyDatabase::class.java, name).build()
-            assertEquals("payload-original", db.dao().pending("member-a").single().payload)
-            db.dao().acknowledge("result-a", "other-member")
-            assertEquals(1, db.dao().pending("member-a").size)
-            db.dao().acknowledge("result-a", "member-a")
-            assertTrue(db.dao().pending("member-a").isEmpty())
+            assertEquals(active, db.dao().gym(3))
+            assertEquals(progress, db.dao().gym())
+            assertEquals(recovery, db.dao().gym(2))
+            assertEquals("Tractions", db.dao().recent().single().title)
         } finally { db.close(); context.deleteDatabase(name) }
     }
 }

@@ -99,7 +99,7 @@ fun WorkoutScreen(
     onWorkoutCompleted: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val family = remember { FamilyRepository.get(context) }
+    val family = remember { FamilyRepository(context.applicationContext) }
     val coroutineScope = rememberCoroutineScope()
     var finishedCheckpoint by remember { mutableStateOf<WorkoutCheckpoint?>(null) }
     var showExit by remember { mutableStateOf(false) }
@@ -109,7 +109,7 @@ fun WorkoutScreen(
     val technoPlayer = remember { TechnoBeatsPlayer() }
 
     val audioCoach = remember {
-        AudioCoachService(context, settingsRepo) { isDucking ->
+        AudioCoachService(context) { isDucking ->
             technoPlayer.setDucking(isDucking)
         }
     }
@@ -131,12 +131,12 @@ fun WorkoutScreen(
     }
 
     val uiState by stateMachine.state.collectAsState()
-    val familyState by family.state.collectAsState()
+
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) voiceRecognizer.startListening() }
 
     LaunchedEffect(Unit) {
-        stateMachine.start(family.checkpoint().takeIf { family.activeSession()?.id == session.id })
+        stateMachine.start(family.checkpoint(session))
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voiceRecognizer.startListening() else microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
@@ -148,19 +148,14 @@ fun WorkoutScreen(
         onDispose { lifecycle.removeObserver(observer); window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 
-    LaunchedEffect(uiState.currentExerciseIndex, uiState.secondsRemaining, uiState.stepState, uiState.completedIndices, uiState.skippedIndices) {
-        if (session.programDayId != null) family.saveCheckpoint(stateMachine.progress())
-    }
     BackHandler { stateMachine.pause(); showExit = true }
-    LaunchedEffect(familyState.storageFailure) { if (familyState.storageFailure) stateMachine.pause() }
-    if (familyState.storageFailure) AlertDialog(onDismissRequest = {}, title = { Text("L’enregistrement est en pause") }, text = { Text(familyState.message.orEmpty()) }, confirmButton = { TextButton(onClick = { coroutineScope.launch { family.saveCheckpoint(stateMachine.progress()) } }) { Text("Réessayer l’enregistrement") } })
     if (finishedCheckpoint != null || showExit) {
         val checkpoint = finishedCheckpoint ?: stateMachine.progress()
         val allDone = checkpoint.completedIndices.size == session.exercises.size && checkpoint.skippedIndices.isEmpty()
         AlertDialog(onDismissRequest = { if (!saving) showExit = false }, title = { Text(if (allDone) "Confirmer la séance ?" else "Enregistrer cette séance ?") },
-            text = { Text(saveError ?: if (allDone) "Tous les exercices sont réalisés. Les résultats d’un programme familial seront synchronisés dès que le réseau le permettra." else "${checkpoint.completedIndices.size} série(s) réalisée(s). La séance sera enregistrée comme partielle ou abandonnée, selon ce qui a été fait.") },
-            confirmButton = { TextButton(enabled = !saving, onClick = { coroutineScope.launch { saving = true; try { val completed = if (session.programDayId != null) family.finish(checkpoint) else allDone; if (completed) { settingsRepo.incrementStreak(); settingsRepo.addXp(60) }; finishedCheckpoint = null; showExit = false; onWorkoutCompleted(completed) } catch (e: Exception) { saveError = "L’enregistrement local a échoué. Libère de l’espace puis réessaie ; la séance ouverte est conservée." } finally { saving = false } } }) { Text("Confirmer et enregistrer") } },
-            dismissButton = { TextButton(enabled = !saving, onClick = { if (finishedCheckpoint != null) onBack() else showExit = false }) { Text(if (finishedCheckpoint != null && session.programDayId != null) "Conserver pour plus tard" else if (finishedCheckpoint != null) "Revenir au coach" else "Continuer la séance") } })
+            text = { Text(saveError ?: if (allDone) "Tous les exercices sont réalisés." else "${checkpoint.completedIndices.size} série(s) réalisée(s). La séance sera enregistrée comme partielle ou abandonnée, selon ce qui a été fait.") },
+            confirmButton = { TextButton(enabled = !saving, onClick = { coroutineScope.launch { saving = true; try { family.finish(session, checkpoint); if (allDone) { settingsRepo.incrementStreak(); settingsRepo.addXp(60) }; finishedCheckpoint = null; showExit = false; onWorkoutCompleted(allDone) } catch (e: Exception) { saveError = "L’enregistrement local a échoué. Libère de l’espace puis réessaie ; la séance ouverte est conservée." } finally { saving = false } } }) { Text("Confirmer et enregistrer") } },
+            dismissButton = { TextButton(enabled = !saving, onClick = { if (finishedCheckpoint != null) onBack() else showExit = false }) { Text(if (finishedCheckpoint != null) "Revenir au coach" else "Continuer la séance") } })
     }
 
     DisposableEffect(Unit) {

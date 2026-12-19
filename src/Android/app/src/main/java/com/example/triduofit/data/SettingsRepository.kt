@@ -8,11 +8,6 @@ class SettingsRepository(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("triduofit_settings", Context.MODE_PRIVATE)
 
     companion object {
-        private const val KEY_TTS_ENGINE = "tts_engine" // "google" ou "openai"
-        private const val KEY_GOOGLE_API_KEY = "google_api_key"
-        private const val KEY_GOOGLE_VOICE = "google_voice"
-        private const val KEY_OPENAI_API_KEY = "openai_api_key"
-        private const val KEY_OPENAI_VOICE = "openai_voice"
         private const val KEY_TECHNO_ENABLED = "techno_enabled"
         private const val KEY_TECHNO_BPM = "techno_bpm"
         private const val KEY_USER_STREAK = "user_streak"
@@ -44,46 +39,6 @@ class SettingsRepository(context: Context) {
 
     fun setReminderMinute(minute: Int) {
         prefs.edit().putInt(KEY_REMINDER_MINUTE, minute).apply()
-    }
-
-    fun getTtsEngine(): String {
-        return prefs.getString(KEY_TTS_ENGINE, "google") ?: "google"
-    }
-
-    fun setTtsEngine(engine: String) {
-        prefs.edit().putString(KEY_TTS_ENGINE, engine).apply()
-    }
-
-    fun getGoogleApiKey(): String {
-        return prefs.getString(KEY_GOOGLE_API_KEY, "") ?: ""
-    }
-
-    fun setGoogleApiKey(key: String) {
-        prefs.edit().putString(KEY_GOOGLE_API_KEY, key.trim()).apply()
-    }
-
-    fun getGoogleVoice(): String {
-        return prefs.getString(KEY_GOOGLE_VOICE, "fr-FR-Journey-D") ?: "fr-FR-Journey-D"
-    }
-
-    fun setGoogleVoice(voice: String) {
-        prefs.edit().putString(KEY_GOOGLE_VOICE, voice).apply()
-    }
-
-    fun getOpenAiApiKey(): String {
-        return prefs.getString(KEY_OPENAI_API_KEY, "") ?: ""
-    }
-
-    fun setOpenAiApiKey(key: String) {
-        prefs.edit().putString(KEY_OPENAI_API_KEY, key.trim()).apply()
-    }
-
-    fun getSelectedVoice(): String {
-        return prefs.getString(KEY_OPENAI_VOICE, "onyx") ?: "onyx"
-    }
-
-    fun setSelectedVoice(voice: String) {
-        prefs.edit().putString(KEY_OPENAI_VOICE, voice).apply()
     }
 
     fun isTechnoEnabled(): Boolean {

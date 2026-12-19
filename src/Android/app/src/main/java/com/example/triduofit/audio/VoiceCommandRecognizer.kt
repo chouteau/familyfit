@@ -37,11 +37,11 @@ class VoiceCommandRecognizer(
     }
 
     private fun initNativeRecognizer() {
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) return
+        if (android.os.Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return
 
         try {
             nativeSpeechRecognizer?.destroy()
-            nativeSpeechRecognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
+            nativeSpeechRecognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context).apply {
                 setRecognitionListener(object : RecognitionListener {
                     override fun onResults(results: Bundle?) {
                         val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -90,6 +90,7 @@ class VoiceCommandRecognizer(
         if (!isContinuousListeningActive) return
 
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fr-FR")

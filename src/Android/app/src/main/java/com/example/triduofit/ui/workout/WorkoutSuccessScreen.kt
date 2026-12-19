@@ -1,190 +1,91 @@
 package com.example.triduofit.ui.workout
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.triduofit.data.SettingsRepository
-import com.example.triduofit.theme.DuoBackgroundSubtle
-import com.example.triduofit.theme.DuoBlue
-import com.example.triduofit.theme.DuoBlueDark
-import com.example.triduofit.theme.DuoGray
-import com.example.triduofit.theme.DuoGrayDark
-import com.example.triduofit.theme.DuoGreen
-import com.example.triduofit.theme.DuoGreenDark
-import com.example.triduofit.theme.DuoOrange
-import com.example.triduofit.theme.DuoOrangeDark
-import com.example.triduofit.theme.DuoTextDark
-import com.example.triduofit.theme.DuoTextMuted
-import com.example.triduofit.ui.components.DuoButton
-import com.example.triduofit.ui.components.DuoCard
 import com.example.triduofit.ui.components.MascotMood
 import com.example.triduofit.ui.components.MascotView
 
 @Composable
-fun WorkoutSuccessScreen(
-    completed: Boolean = true,
-    onContinue: () -> Unit
-) {
+fun WorkoutSuccessScreen(completed: Boolean = true, onContinue: () -> Unit) {
     val context = LocalContext.current
-    val settingsRepo = remember { SettingsRepository(context) }
-    val streak = settingsRepo.getUserStreak()
-    val xp = settingsRepo.getUserXp()
+    val settings = remember(context) { SettingsRepository(context) }
+    val colors = MaterialTheme.colorScheme
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DuoBackgroundSubtle)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // 1. Mascotte en fête & confettis
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("🎉 ⭐ 🏆 ⭐ 🎉", fontSize = 24.sp)
-            Spacer(modifier = Modifier.height(12.dp))
-            MascotView(size = 140.dp, mood = MascotMood.CELEBRATING)
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = if (completed) "SÉANCE TERMINÉE !" else "SÉANCE ENREGISTRÉE",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Black,
-                color = DuoGreenDark,
-                letterSpacing = 1.sp
-            )
-            Text(
-                text = if (completed) "Un pas de plus pour garder le rythme en famille !" else "Ton effort compte. Le suivi indiquera une séance partielle ou abandonnée.",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = DuoTextMuted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-            )
-        }
-
-        // 2. Récapitulatif des gains
+    // The action has its own space; only the recap scrolls on short screens or large fonts.
+    Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth()
+                .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Streak
-                DuoCard(
-                    modifier = Modifier.weight(1f),
-                    backgroundColor = Color.White,
-                    borderColor = DuoOrange,
-                    shadowColor = DuoOrangeDark
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🔥", fontSize = 30.sp)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "$streak JOURS",
-                            fontWeight = FontWeight.Black,
-                            fontSize = 18.sp,
-                            color = DuoOrange
-                        )
-                        Text(
-                            text = "SÉRIE EN COURS",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            color = DuoTextMuted
-                        )
-                    }
-                }
-
-                // XP
-                DuoCard(
-                    modifier = Modifier.weight(1f),
-                    backgroundColor = Color.White,
-                    borderColor = DuoBlue,
-                    shadowColor = DuoBlueDark
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("⚡", fontSize = 30.sp)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (completed) "+60 XP" else "EFFORT CONSERVÉ",
-                            fontWeight = FontWeight.Black,
-                            fontSize = 18.sp,
-                            color = DuoBlue
-                        )
-                        Text(
-                            text = "TOTAL : $xp XP",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            color = DuoTextMuted
-                        )
-                    }
-                }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MascotView(size = 112.dp, mood = MascotMood.CELEBRATING)
+                Text(
+                    if (completed) "Séance terminée !" else "Séance enregistrée",
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                    color = colors.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    if (completed) "Bravo pour ta séance !"
+                    else "Ton effort compte. Le suivi indiquera une séance partielle ou abandonnée.",
+                    style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, textAlign = TextAlign.Center
+                )
             }
-
-            // Badge Garmin
-            DuoCard(
-                backgroundColor = Color(0xFFF0F7FF),
-                borderColor = DuoBlue,
-                shadowColor = DuoBlueDark
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                RecapStat("${settings.getUserStreak()} jours", "Série en cours", Modifier.weight(1f).fillMaxHeight().testTag("streak_stat"))
+                RecapStat(if (completed) "+60 XP" else "Effort conservé", "Total : ${settings.getUserXp()} XP", Modifier.weight(1f).fillMaxHeight().testTag("xp_stat"))
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth().testTag("family_summary"), shape = MaterialTheme.shapes.large,
+                color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("⌚", fontSize = 30.sp)
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            text = "SUIVI FAMILIAL",
-                            fontWeight = FontWeight.Black,
-                            fontSize = 12.sp,
-                            color = DuoBlueDark,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = "Les résultats du programme familial sont conservés sur ce téléphone puis envoyés au site quand le réseau est disponible.",
-                            fontSize = 13.sp,
-                            color = DuoTextDark,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 18.sp
-                        )
-                    }
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Mon suivi", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Tes résultats sont enregistrés sur ce téléphone.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
         }
+        Surface(color = colors.background) {
+            Box(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp)) {
+                Button(
+                    onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("continue_button"),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.onPrimaryContainer, contentColor = colors.surface),
+                    shape = MaterialTheme.shapes.medium
+                ) { Text("Continuer", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(vertical = 4.dp)) }
+            }
+        }
+    }
+}
 
-        // 3. Bouton Continuer
-        DuoButton(
-            text = "CONTINUER",
-            color = DuoGreen,
-            shadowColor = DuoGreenDark,
-            onClick = onContinue
-        )
+@Composable
+private fun RecapStat(value: String, label: String, modifier: Modifier = Modifier) {
+    OutlinedCard(
+        modifier = modifier, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
     }
 }
