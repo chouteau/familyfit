@@ -35,7 +35,7 @@ import kotlin.math.sin
 
 // Fonction de cinématique inverse 2D exacte (IK) à segments rigides
 // Garantit mathématiquement que la cuisse et le tibia conservent une longueur 100% fixe (aucun étirement "elasticman")
-private fun solve2BoneIK(
+internal fun solve2BoneIK(
     p1: Offset,
     p2: Offset,
     l1: Float,

@@ -12,8 +12,9 @@ android {
         applicationId = "com.example.familiyfit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 14
+        versionName = "2.12"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -48,7 +49,6 @@ dependencies {
   implementation("androidx.room:room-runtime:2.8.5")
   implementation("androidx.room:room-ktx:2.8.5")
   ksp("androidx.room:room-compiler:2.8.5")
-  implementation("com.journeyapps:zxing-android-embedded:4.3.0")
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)
@@ -87,11 +87,7 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-  // Network & OpenAI integration
-  implementation(libs.okhttp)
-  implementation(libs.okhttp.logging)
   implementation(libs.kotlinx.serialization.json)
-  implementation(libs.androidx.security.crypto)
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }

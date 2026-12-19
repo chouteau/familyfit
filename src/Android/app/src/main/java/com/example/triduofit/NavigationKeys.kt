@@ -8,3 +8,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class WorkoutNavKey(val sessionId: String) : NavKey
 @Serializable data class SuccessNavKey(val completed: Boolean = true) : NavKey
 @Serializable data object SettingsNavKey : NavKey
+@Serializable data object GymNavKey : NavKey

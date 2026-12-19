@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local native UI review captures
+.impeccable/review/
+
+# Private training notes
+/coach-data/
