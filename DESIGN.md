@@ -172,5 +172,5 @@ Les cartes et grands panneaux partagent des angles doux. Les boutons sont un peu
 ### Don't:
 - Utiliser une image de maquette comme interface.
 - Remplacer le vert profond des actions à texte blanc par le vert décoratif.
-- Introduire un classement par poids, une inscription publique ou une exécution de séance dans le navigateur.
+- Introduire un classement par poids ou une inscription publique.
 - Présenter une synchronisation Garmin fictive comme une réussite réelle.

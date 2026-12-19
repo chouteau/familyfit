@@ -43,7 +43,7 @@ google-services.json
 # FamilyFit generated files
 **/bin/
 **/obj/
-/src/Web/data/
+/src/*/data/
 **/.build/
 **/DerivedData/
 **/xcuserdata/

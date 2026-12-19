@@ -1,5 +1,9 @@
 # FamilyFit
 
+[![Télécharger le code source de FamilyFit 2.12 au format ZIP](src/Android/docs/apercu/telecharger.svg)](https://github.com/chouteau/familyfit/archive/refs/tags/v2.12.zip)
+
+[Découvrir la version 2.12](https://github.com/chouteau/familyfit/releases/tag/v2.12) · Cette version propose uniquement le code source.
+
 FamilyFit te guide d’un appareil à l’autre à la salle. Tu vois le mouvement à reproduire, le temps restant et, dès la récupération, la machine à rejoindre. Les séances se suivent à ton rythme, sans calendrier imposé.
 
 ## Ta séance sur l’écran extérieur du Samsung Galaxy Z Flip

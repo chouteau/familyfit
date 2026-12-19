@@ -4,7 +4,7 @@
   "title": "Design System: FamilyFit",
   "extensions": {
     "authority": "Compositions accueil et planning approuvées, 2026-11-08 ; extraction du code final.",
-    "source": "src/Web/wwwroot/app.css et src/Web/Components",
+    "source": "DESIGN.md",
     "colorMeta": {
       "background": {
         "role": "neutral",
@@ -391,7 +391,7 @@
     "donts": [
       "Utiliser une image de maquette comme interface.",
       "Remplacer le vert profond des actions à texte blanc par le vert décoratif.",
-      "Introduire un classement par poids, une inscription publique ou une exécution de séance dans le navigateur.",
+      "Introduire un classement par poids ou une inscription publique.",
       "Présenter une synchronisation Garmin fictive comme une réussite réelle."
     ]
   }

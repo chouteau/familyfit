@@ -16,14 +16,12 @@ xcodebuild -project FamilyFit.xcodeproj -scheme FamilyFit -configuration Debug -
 
 Tests : choisir un simulateur iPhone installé dans Xcode, puis `Product > Test` ; le scheme inclut `FamilyFitTests`. Pour le terminal, utiliser sa destination exacte listée par `xcodebuild -showdestinations -scheme FamilyFit`.
 
-L’adresse du serveur est dans `FamilyFit/Info.plist` (`FamilyFitServerURL`). Utiliser une adresse HTTPS accessible au mobile. Les liens QR sont refusés si leur serveur ne correspond pas à cette adresse.
-
 ## Distribution privée
 
 Enregistrer les iPhone dans le compte Apple Developer, créer une archive Release puis distribuer aux appareils enregistrés (Ad Hoc). Ne jamais committer certificats, profils, clés ou identifiants de signature. Prévoir le renouvellement avant expiration du profil.
 
 ## Parcours à vérifier sur iPhone réel
 
-Invitation personnelle par caméra et par code, confirmation navigateur, révocation, refus de QR d’un autre serveur ; téléchargement puis séance en mode avion ; pause, série de répétitions, exercices sautés et validation de fin ; fermeture forcée/reprise ; retour du réseau et absence de doublons ; autorisations caméra/micro refusées, Bluetooth et coexistence de la voix avec la reconnaissance. Les commandes et le minuteur sont mis en pause quand l’application quitte le premier plan.
+Séance en mode avion ; pause, série de répétitions, exercices sautés et validation de fin ; fermeture forcée/reprise ; retour du réseau et absence de doublons ; autorisations caméra/micro refusées, Bluetooth et coexistence de la voix avec la reconnaissance. Les commandes et le minuteur sont mis en pause quand l’application quitte le premier plan.
 
 Les résultats non acquittés restent dans SwiftData. Les autorisations sont conservées dans le trousseau avec `WhenUnlockedThisDeviceOnly`. Une réactivation conserve les résultats en attente et ne les transfère pas à un autre membre. Ne pas désinstaller pour corriger un problème de synchronisation : cela supprimerait les résultats encore uniquement sur l’iPhone.

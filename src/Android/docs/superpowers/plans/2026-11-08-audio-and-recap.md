@@ -4,7 +4,7 @@
 
 **Architecture :** conserver Jetpack Compose, Navigation 3 et SettingsRepository. Le bilan utilise un contenu défilant et une action séparée. Les réglages utilisent les composants Material 3 et les services audio existants. Aucun nouveau fournisseur, abonnement ou appel automatique à une API.
 
-**Périmètre :** conserver la mascotte, les couleurs, les moteurs Google/OpenAI, leurs voix existantes, la musique techno et ses cadences. Ne pas changer les contrats familiaux, la persistance des résultats ou les requêtes serveur.
+**Périmètre :** conserver la mascotte, les couleurs, les moteurs Google/OpenAI, leurs voix existantes, la musique techno et ses cadences. Ne pas changer les contrats familiaux ou la persistance des résultats.
 
 ## Modifications
 
