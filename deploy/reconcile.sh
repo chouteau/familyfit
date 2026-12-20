@@ -4,7 +4,7 @@ set -eu
 umask 077
 : "${HEAVYFIT_PUBLIC_URL:?}" "${CREDENTIALS_DIRECTORY:?}" "${STATE_DIRECTORY:?}"
 cd "$STATE_DIRECTORY"
-runs='https://api.github.com/repos/chouteau/familyfit/actions/workflows/web.yml/runs?branch=main&per_page=20'
+runs='https://api.github.com/repos/chouteau/heavyfit/actions/workflows/web.yml/runs?branch=main&per_page=20'
 curl -fsS --max-time 25 "$runs" -o runs.json
 # A running or failed publication must never trigger deployment of a previous run.
 run=$(jq -er '[.workflow_runs[] | select(.head_branch == "main" and

@@ -1,10 +1,10 @@
-# FamilyFit
+# <img src="src/Web/wwwroot/assets/heavyfit.svg" width="56" alt="" align="absmiddle"> HeavyFit
 
-[![Télécharger le code source de FamilyFit 2.12 au format ZIP](src/Android/docs/apercu/telecharger.svg)](https://github.com/chouteau/familyfit/archive/refs/tags/v2.12.zip)
+[![Télécharger le code source de la version 2.12 au format ZIP](src/Android/docs/apercu/telecharger.svg)](https://github.com/chouteau/heavyfit/archive/refs/tags/v2.12.zip)
 
-[Découvrir la version 2.12](https://github.com/chouteau/familyfit/releases/tag/v2.12) · Cette version propose uniquement le code source.
+[Découvrir la version 2.12](https://github.com/chouteau/heavyfit/releases/tag/v2.12) · Cette version propose uniquement le code source.
 
-FamilyFit te guide d’un appareil à l’autre à la salle. Tu vois le mouvement à reproduire, le temps restant et, dès la récupération, la machine à rejoindre. Les séances se suivent à ton rythme, sans calendrier imposé.
+HeavyFit te guide d’un appareil à l’autre à la salle. Tu vois le mouvement à reproduire, le temps restant et, dès la récupération, la machine à rejoindre. Les séances se suivent à ton rythme, sans calendrier imposé.
 
 ## Ta séance sur l’écran extérieur du Samsung Galaxy Z Flip
 
@@ -34,4 +34,4 @@ La bibliothèque propose **60 démonstrations vidéo**. Choisis une zone du corp
 
 Les **sept séances** s’enchaînent dans l’ordre. Après la dernière, tu retrouves la première. Si tu dois t’interrompre, appuie sur **Pause** pour figer le chrono. Si tu quittes simplement l’application, le décompte continue et tu retrouves l’exercice en cours à ton retour.
 
-FamilyFit fonctionne **hors connexion et sans compte**. Les vidéos sont disponibles même sans réseau et ton historique reste sur ton téléphone.
+HeavyFit fonctionne **hors connexion et sans compte**. Les vidéos sont disponibles même sans réseau et ton historique reste sur ton téléphone.

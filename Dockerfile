@@ -14,7 +14,7 @@ WORKDIR /app
 COPY --from=build --chown=app:app /data /data
 COPY --from=build /publish ./
 ARG REVISION
-LABEL org.opencontainers.image.source="https://github.com/chouteau/familyfit" \
+LABEL org.opencontainers.image.source="https://github.com/chouteau/heavyfit" \
       org.opencontainers.image.revision=$REVISION
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
