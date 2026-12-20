@@ -4,6 +4,15 @@ HeavyFit te guide pendant tes séances à la maison et en salle. Sur Android, tu
 
 Avec [**HeavyFit Reps**](#heavyfit-reps-sur-ta-montre-garmin), l’application pour montre Garmin, tu peux aussi piloter tes exercices et suivre tes répétitions au poignet.
 
+## Télécharger HeavyFit
+
+| Appareil | Dernière version | Installation |
+| --- | --- | --- |
+| Android 8 ou plus récent | [**Télécharger HeavyFit (.apk)**](https://github.com/chouteau/heavyfit/releases/latest/download/HeavyFit-Android.apk) | Ouvre le fichier sur ton téléphone. Pour conserver ton historique, choisis **Mettre à jour** sans désinstaller l’application. |
+| Garmin fēnix 6, 6S et 6X compatibles | [**Télécharger HeavyFit Reps (.prg)**](https://github.com/chouteau/heavyfit/releases/latest/download/FFREPS.PRG) | Branche ta montre en USB, copie `FFREPS.PRG` dans `GARMIN/Apps`, puis débranche-la. |
+
+[Notes de version et empreintes SHA-256](https://github.com/chouteau/heavyfit/releases/latest) · [Associer ta montre à Android](src/Android/docs/Application-locale.md#montre-garmin)
+
 ## Ton historique dans le calendrier en ligne
 
 Choisis un membre de la famille et une date dans le **Calendrier**. Les jours marqués d’un point orange contiennent au moins une séance. Tu peux consulter l’heure de début, la durée et les exercices réalisés, avec les séries, les répétitions ou le temps d’effort enregistrés. Les séances partielles apparaissent aussi.
@@ -30,7 +39,7 @@ Choisis ta séance sur Android, puis ouvre **HeavyFit Reps** sur ta Garmin fēni
 - La montre transmet les mouvements de ton poignet au téléphone pour estimer le nombre de répétitions. Si besoin, corrige le compteur avec **UP** et **DOWN**.
 - Termine la série et valide le nombre de répétitions sur ton téléphone.
 
-[Installer HeavyFit Reps par USB et associer la montre à Android](src/Android/docs/Application-locale.md#montre-garmin)
+[Télécharger HeavyFit Reps](https://github.com/chouteau/heavyfit/releases/latest/download/FFREPS.PRG) · [Configurer la montre avec Android](src/Android/docs/Application-locale.md#montre-garmin)
 
 ## Ta séance sur l’écran extérieur du Samsung Galaxy Z Flip
 
