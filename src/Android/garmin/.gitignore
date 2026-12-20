@@ -1,0 +1,6 @@
+/bin/
+/gen/
+/.vscode/
+*.der
+*.pem
+developer_key*

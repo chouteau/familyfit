@@ -1,6 +1,13 @@
 package com.example.triduofit.gym
 
 import com.example.triduofit.family.FamilyRepository
+import com.example.triduofit.garmin.CollectReadings
+import com.example.triduofit.garmin.PerformanceReport
+import com.example.triduofit.garmin.WatchButton
+import com.example.triduofit.garmin.RepDialog
+import com.example.triduofit.garmin.rememberRepCounter
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -13,25 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun GymScreen(repository: FamilyRepository, onExit: () -> Unit) {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val window = (view.context as? android.app.Activity)?.window
-        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        val light = bars?.isAppearanceLightStatusBars
-        val navigation = bars?.isAppearanceLightNavigationBars
-        bars?.isAppearanceLightStatusBars = false
-        bars?.isAppearanceLightNavigationBars = false
-        onDispose {
-            if (light != null) bars.isAppearanceLightStatusBars = light
-            if (navigation != null) bars.isAppearanceLightNavigationBars = navigation
-        }
-    }
     MaterialTheme(colorScheme = darkColorScheme(primary = Ember, onPrimary = Ink, secondaryContainer = Ember, onSecondaryContainer = Ink, background = Ink, surface = Ink)) {
         Surface(color = Ink, contentColor = androidx.compose.ui.graphics.Color.White) {
             GymContent(repository, onExit)
@@ -59,22 +53,46 @@ private fun GymContent(repository: FamilyRepository, onExit: () -> Unit) {
     }
     val progress = current
     if (progress == null) { CircularProgressIndicator(); return }
-    fun save(value: GymProgress, finished: String? = null) {
+    val steps = progress.workout.steps(progress.light)
+    val activeStep = steps.getOrNull(progress.position)
+    val activeStation = activeStep?.let { progress.workout.stations[it.index] }
+    val counter = key(progress.session, progress.position) {
+        rememberRepCounter(
+            exerciseKey = "gym:" + activeStation?.machine?.id,
+            enabled = activeStation != null && activeStation.phase != Phase.WARMUP && progress.recoveryUntilMs == 0L,
+            running = progress.effortStartedAtMs > 0L,
+            startedAtMs = progress.effortStartedAtMs,
+            limitMs = progress.effortStartedAtMs + (activeStation?.seconds ?: 0) * 1000L - progress.elapsedMs,
+            pending = progress.performance.pending
+        )
+    }
+    fun checkpoint(value: GymProgress) = value.copy(performance = value.performance.copy(pending = counter.snapshot()))
+    fun save(value: GymProgress, finished: Boolean = false, afterSave: () -> Unit = {}) {
         if (saving) return
         saving = true
         scope.launch {
             try {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                    repository.saveGym(value, finished)
+                    repository.saveGym(value, if (finished) progress else null)
                 }
                 current = value
+                afterSave()
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (_: Exception) { failed = true }
             finally { saving = false }
         }
     }
     val activity = LocalView.current.context as? android.app.Activity
-    val steps = progress.workout.steps(progress.light)
+    CollectReadings { reading ->
+        if (!saving) current = current?.measure(reading)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        val latest = current
+        if (!saving && latest != null && (counter.snapshot() != latest.performance.pending ||
+                (latest.effortStartedAtMs > 0 && latest.performance.exercises.isNotEmpty()))) {
+            save(checkpoint(latest))
+        }
+    }
     fun leavePlayer(action: () -> Unit) {
         if (saving) return
         val lock = activity?.getSystemService(android.app.KeyguardManager::class.java)
@@ -87,11 +105,16 @@ private fun GymContent(repository: FamilyRepository, onExit: () -> Unit) {
             })
         } else action()
     }
-    fun changeStep(next: GymProgress) {
-        if (next.position in steps.indices) save(next) else leavePlayer { save(next) }
+    fun changeStep(next: GymProgress, afterSave: () -> Unit = {}) {
+        if (next.position in steps.indices) save(next, afterSave = afterSave)
+        else leavePlayer { save(next, afterSave = afterSave) }
     }
     fun move(to: Int) = changeStep(progress.moveTo(to))
-    BackHandler { leavePlayer(onExit) }
+    fun exitPlayer() = leavePlayer {
+        val finalState = checkpoint(progress)
+        if (finalState != progress) save(finalState, afterSave = onExit) else onExit()
+    }
+    BackHandler { exitPlayer() }
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         val compact = maxHeight < 500.dp
         val wide = Modifier.fillMaxWidth()
@@ -106,14 +129,32 @@ private fun GymContent(repository: FamilyRepository, onExit: () -> Unit) {
             key(progress.session, position) {
                 val station = session.stations[step.index]
                 if (progress.recoveryUntilMs > 0L) {
+                    com.example.triduofit.garmin.WristCoach(counter, false, false,
+                        station.machine.name, restUntil = progress.recoveryUntilMs, enabled = !saving && !failed) {
+                        if (!saving) save(progress.moveTo(position).startEffort(
+                            System.currentTimeMillis(), station.seconds * 1000L))
+                    }
                     RecoveryScreen(station, step, progress, saving,
                         onExtend = { save(progress.extendRecovery(System.currentTimeMillis())) },
                         onReady = { move(position) })
                 } else {
-                    ExercisePlayer(station, step, progress, saving,
-                        onClockChange = { save(it) },
+                    ExercisePlayer(station, step, progress, saving, counter = counter,
+                        onClockChange = { save(checkpoint(it)) },
                         onComplete = { changeStep(progress.completeStep(System.currentTimeMillis())) },
-                        onMove = ::move, onExit = { leavePlayer(onExit) })
+                        onMove = ::move, onExit = ::exitPlayer)
+                    if (counter.reviewing && !saving) {
+                        RepDialog(counter, station.machine.name,
+                            onCancel = { counter.reviewing = false },
+                            onConfirm = { actual ->
+                                val title = station.machine.name + if (step.total > 1) " · Tour ${step.number}" else ""
+                                val reps = actual?.let { com.example.triduofit.garmin.RepResult(it, counter.estimate) }
+                                val result = progress.performance.withReps(position, title, reps)
+                                counter.reviewing = false
+                                changeStep(progress.copy(performance = result).completeStep(System.currentTimeMillis())) {
+                                    counter.confirm(actual)
+                                }
+                            })
+                    }
                 }
             }
             return@BoxWithConstraints
@@ -136,6 +177,7 @@ private fun GymContent(repository: FamilyRepository, onExit: () -> Unit) {
                     }
                 }
                 Button(onClick = { move(0) }, modifier = wide) { Text("Démarrer l’échauffement") }
+                WatchButton()
                 Text("Après chaque série, récupère 1 min 30 et découvre le prochain mouvement. Tu peux ajuster la pause." +
                     if (progress.light) "" else " Reprends les six appareils au deuxième tour.")
                 session.stations.drop(1).forEach { station ->
@@ -153,8 +195,9 @@ private fun GymContent(repository: FamilyRepository, onExit: () -> Unit) {
                 TextButton(onClick = onExit) { Text("Accueil") }
             } else {
                 Text("Fin de séance", style = type.headlineSmall)
+                PerformanceReport(progress.performance)
                 Text("À suivre · " + gymSessions[progress.nextIndex].title)
-                Button(onClick = { save(progress.finish(), session.title) }, modifier = wide) { Text("Terminer") }
+                Button(onClick = { save(progress.finish(), finished = true) }, modifier = wide) { Text("Terminer") }
                 TextButton(onClick = { move(steps.lastIndex) }) { Text("Retour au dernier exercice") }
             }
         }

@@ -20,23 +20,15 @@ object NotificationScheduler {
     const val NOTIFICATION_ID = 9001
     const val REQUEST_CODE_DAILY = 1001
 
-    // Messages humoristiques, piquants et ultra-motivants façon Duolingo par Coach Mouette
     val DUO_REMINDER_QUOTES = listOf(
-        Pair("🦅 Coach Mouette (9h00) !", "Ces burpees ne vont pas se faire tout seuls ! Viens sauver ta série de flammes 🔥"),
-        Pair("🍟 Ultimatum de Coach Mouette", "35 min de renfo triathlon ou je viens voler tes frites à midi ! À toi de choisir. 🍟"),
-        Pair("🚴‍♂️ Ton vélo elliptique pleure...", "Il m'a dit que tu lui manquais... Viens faire tourner les pédales avant qu'il ne prenne la poussière !"),
-        Pair("🌊 Prêt pour l'Ironman ?", "Même les triathlètes d'Hawaï sont déjà debout ! Allez, un peu de gainage pour nager comme un requin 🦈"),
-        Pair("🔥 ALERTE SÉRIE EN DANGER !", "Ta flamme de streak vacille ! 5 minutes de renfo valent 100 fois mieux que 5 heures de remords."),
-        Pair("🎯 9h : L'heure des guerriers", "Tes abdos et tes ischios ont rendez-vous avec leur destin. Ne me laisse pas attendre sur mon rocher !"),
-        Pair("😉 Petit rappel amical...", "Une séance manquée aujourd'hui = 15 burpees de pénalité demain... Je dis ça, je dis rien !"),
-        Pair("🦅 Coach Mouette est dans la place", "Tu croyais pouvoir m'échapper ? Pose ton café, enfile tes baskets, c'est l'heure du renfo !"),
-        Pair("🏊‍♂️ La combi néoprène n'attend pas", "Pour fendre l'eau comme un dauphin, il te faut le dos en acier. Hop hop hop, sur le tapis !"),
-        Pair("⏱️ 9h pétantes ! Pas d'excuses", "Tu as 30 secondes pour rejoindre le tapis de gym. Coach Mouette commence le décompte !")
+        Pair("Coach Pélican", "Envie de bouger ? Choisis ton circuit à la maison ou à la salle."),
+        Pair("Un moment pour toi", "Tes exercices sont disponibles quand tu veux, même hors connexion."),
+        Pair("À ton rythme", "Retrouve tes mouvements préférés dans la bibliothèque HeavyFit.")
     )
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Rappels Quotidiens Coach Mouette"
+            val name = "Rappels Quotidiens Coach Pélican"
             val descriptionText = "Rappels matinaux à 9h00 style Duolingo pour motiver tes séances de renfo triathlon"
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
@@ -107,7 +99,7 @@ object NotificationScheduler {
 
         val quote = if (isTest) {
             Pair(
-                "🧪 Coach Mouette en direct !",
+                "🧪 Coach Pélican en direct !",
                 "Test réussi ! Tous les matins à 9h00, je serai là pour te botter les fesses avec le sourire ! 🦅🔥💪"
             )
         } else {
@@ -125,7 +117,7 @@ object NotificationScheduler {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_pelican)
             .setContentTitle(quote.first)
             .setContentText(quote.second)
             .setStyle(NotificationCompat.BigTextStyle().bigText(quote.second))

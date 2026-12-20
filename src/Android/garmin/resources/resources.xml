@@ -1,0 +1,4 @@
+<resources>
+    <string id="AppName">HeavyFit Reps</string>
+    <bitmap id="LauncherIcon" filename="icon.svg"/>
+</resources>

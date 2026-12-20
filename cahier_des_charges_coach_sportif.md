@@ -1,5 +1,5 @@
 # Cahier des Charges & Spécifications Détaillées
-## Projet : Coach Sportif Personnel Android ("TriDuofit")
+## Projet : Coach Sportif Personnel Android ("HeavyFit")
 *Version 1.1 — Validée avec contraintes spécifiques*
 
 ---
@@ -107,14 +107,10 @@ sequenceDiagram
 
 ### 4. Direction Artistique & Style "Duolingo"
 
-- **Mascotte animée (La Mouette Triathlète)** :
-  - Mascotte officielle : **Une mouette triathlète énergique** (inspirée de la mascotte d'Andernos Triathlon).
-  - Éléments graphiques distinctifs : lunettes de natation / triathlon bleues relevées sur le front, grand bec orange courbé et crochu, maillot trifonction orange athlétique, plumage blanc et ailes bleu marine.
-  - Émotions réactives (Jetpack Compose Canvas animé) :
-    - *Idle* : respiration douce et posture détendue.
-    - *Working Out* : concentration sportive et goutte de sueur dynamique.
-    - *Cheering* : battements d'ailes et bec ouvert d'encouragement.
-    - *Celebrating* : sauts de joie, yeux rieurs et étoiles dorées de victoire.
+- **Mascotte animée (Coach Pélican)**
+  - Le pélican de profil se reconnaît à son long bec et à sa poche arrondie.
+  - Le logo associe l’orange `#FF832E` au noir anthracite `#101215`.
+  - Le coach rebondit pour encourager le sportif et célébrer la fin de la séance.
 - **Composants UI 3D doux (Neobrutalism accessible)** :
   - Boutons avec effet de relief / bordure inférieure contrastée (simulation de clic mécanique).
   - Couleurs dominantes : Vert Duolingo (`#58CC02`), Orange Feu (`#FF9600`), Bleu Course (`#1CB0F6`), Rouge Cœur (`#FF4B4B`).
@@ -134,7 +130,7 @@ En tant que triathlète disposant d'un **compte développeur Garmin**, l'applica
 
 ```mermaid
 flowchart LR
-    App["Application TriDuofit (Android)"] --> FitEngine["Générateur natif de fichier .FIT (Garmin FIT SDK)"]
+    App["Application HeavyFit (Android)"] --> FitEngine["Générateur natif de fichier .FIT (Garmin FIT SDK)"]
     FitEngine --> LocalSave["Fichier d'activité .FIT généré en local"]
     LocalSave --> ConnectAPI["Garmin Connect API / Upload Direct"]
     ConnectAPI --> GarminCloud["Journal d'entraînement Garmin Connect"]
@@ -165,7 +161,7 @@ flowchart LR
 
 ```mermaid
 gantt
-    title Planning de Développement TriDuofit
+    title Planning de Développement HeavyFit
     dateFormat  YYYY-MM-DD
     section Phase 1 : Cœur
     Initialisation projet & Architecture      :p1_1, 2026-11-09, 3d

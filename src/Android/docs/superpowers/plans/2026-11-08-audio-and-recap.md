@@ -1,4 +1,4 @@
-# FamilyFit : bilan de séance et réglages audio
+# HeavyFit : bilan de séance et réglages audio
 
 **Objectif :** corriger les alignements du bilan et rendre les réglages existants de voix et de musique accessibles depuis l'accueil familial.
 

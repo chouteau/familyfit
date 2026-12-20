@@ -13,7 +13,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        // Envoi de la notification Duolingo marrante de Coach Mouette
+        // Envoi de la notification Duolingo marrante de Coach Pélican
         NotificationScheduler.sendNotification(context, isTest = false)
 
         // Réarmement automatique pour le lendemain à 9h00

@@ -15,7 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.example.triduofit.notification.NotificationScheduler
-import com.example.triduofit.theme.TriDuofitTheme
+import com.example.triduofit.theme.HeavyFitTheme
 
 class MainActivity : ComponentActivity() {
     private val requestNotificationPermissionLauncher =
@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.triduofit.family.WorkoutSync(this).schedule()
 
         // 1. Initialiser le canal de notification et programmer le rappel de 9h00
         NotificationScheduler.createNotificationChannel(this)
@@ -39,13 +40,13 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // The app uses a light palette, independently of the phone's system theme.
+        // Navigation adjusts system icon contrast for each screen.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
         )
         setContent {
-            TriDuofitTheme {
+            HeavyFitTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

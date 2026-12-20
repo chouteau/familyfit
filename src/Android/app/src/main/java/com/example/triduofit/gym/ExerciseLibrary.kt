@@ -44,6 +44,7 @@ internal fun ExerciseLibrary(onExit: () -> Unit) {
                     Text(item?.name ?: "Exercices", style = MaterialTheme.typography.titleMedium)
                 }
                 val videos = clips
+                if (item != null) com.example.triduofit.garmin.LiveCardio()
                 if (videos == null) CircularProgressIndicator()
                 else if (item == null) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

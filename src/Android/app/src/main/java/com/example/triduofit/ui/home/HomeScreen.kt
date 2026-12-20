@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,16 +36,12 @@ import com.example.triduofit.data.WorkoutProgramRepository
 import com.example.triduofit.model.WorkoutSession
 import com.example.triduofit.theme.DuoBackgroundSubtle
 import com.example.triduofit.theme.DuoBlue
-import com.example.triduofit.theme.DuoBlueDark
 import com.example.triduofit.theme.DuoGray
 import com.example.triduofit.theme.DuoGrayDark
-import com.example.triduofit.theme.DuoGreen
-import com.example.triduofit.theme.DuoGreenDark
 import com.example.triduofit.theme.DuoOrange
 import com.example.triduofit.theme.DuoOrangeDark
 import com.example.triduofit.theme.DuoTextDark
 import com.example.triduofit.theme.DuoTextMuted
-import com.example.triduofit.ui.components.DuoButton
 import com.example.triduofit.ui.components.DuoCard
 import com.example.triduofit.ui.components.MascotMood
 import com.example.triduofit.ui.components.MascotView
@@ -60,8 +55,7 @@ fun HomeScreen(
     val settingsRepo = remember { SettingsRepository(context) }
     val workoutRepo = remember { WorkoutProgramRepository() }
 
-    val sessions = remember { workoutRepo.getWeeklySplitSessions() }
-    val todaySession = sessions.firstOrNull { !it.isRestDay } ?: sessions.first()
+    val sessions = remember { workoutRepo.getWeeklySplitSessions().filterNot { it.isRestDay } }
     val streak = settingsRepo.getUserStreak()
     val xp = settingsRepo.getUserXp()
 
@@ -153,7 +147,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
                             Text(
-                                text = "COACH MOUETTE",
+                                text = "COACH PÉLICAN",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Black,
                                 color = DuoOrangeDark,
@@ -161,7 +155,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Prêt pour ton renfo ? 35 minutes au poids de corps pour propulser ton triathlon !",
+                                text = "Choisis ton circuit selon tes envies et le temps dont tu disposes.",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = DuoTextDark,
@@ -172,63 +166,6 @@ fun HomeScreen(
                 }
             }
 
-            // 3. Carte de la séance du jour mise en avant
-            item {
-                DuoCard(
-                    backgroundColor = Color(0xFFF0FFF0),
-                    borderColor = DuoGreen,
-                    shadowColor = DuoGreenDark
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "SÉANCE DU JOUR",
-                                fontWeight = FontWeight.Black,
-                                fontSize = 13.sp,
-                                color = DuoGreenDark,
-                                letterSpacing = 1.sp
-                            )
-                            Text(
-                                text = "⏱️ ${todaySession.estimatedDurationMinutes} MIN",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                color = DuoTextMuted
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = todaySession.splitType.title,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            color = DuoTextDark
-                        )
-
-                        Text(
-                            text = todaySession.splitType.subtitle,
-                            fontSize = 14.sp,
-                            color = DuoTextMuted,
-                            fontWeight = FontWeight.Medium
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        DuoButton(
-                            text = "LANCER LA SÉANCE",
-                            color = DuoGreen,
-                            shadowColor = DuoGreenDark,
-                            onClick = { onStartWorkout(todaySession) }
-                        )
-                    }
-                }
-            }
-
-            // 3bis. Carte spéciale "CIRCUIT POSTER 100% POIDS DU CORPS"
             item {
                 val posterSession = remember { workoutRepo.getDedicatedPosterSession() }
                 DuoCard(
@@ -282,75 +219,26 @@ fun HomeScreen(
                 }
             }
 
-            // 4. Titre de la semaine en Split
             item {
-                Text(
-                    text = "PROGRAMME SPLIT DE LA SEMAINE",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 14.sp,
-                    color = DuoTextMuted,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+                Text("Séances au choix", fontWeight = FontWeight.Black, fontSize = 19.sp, color = DuoTextDark)
             }
 
-            // 5. Liste des étapes du parcours (Chemin de progression)
-            items(sessions) { session ->
-                val isToday = (session.id == todaySession.id)
-                val cardColor = if (session.isRestDay) Color(0xFFF8F8F8) else if (isToday) Color.White else Color(0xFFFAFAFA)
-                val statusColor = if (session.isRestDay) DuoGrayDark else if (isToday) DuoGreen else DuoBlue
-
+            items(sessions, key = { it.id }) { session ->
                 DuoCard(
-                    backgroundColor = cardColor,
-                    borderColor = if (isToday) DuoGreen else DuoGray,
-                    shadowColor = if (isToday) DuoGreenDark else DuoGrayDark,
-                    onClick = {
-                        if (!session.isRestDay) onStartWorkout(session)
-                    }
+                    backgroundColor = Color.White,
+                    borderColor = DuoGray,
+                    shadowColor = DuoGrayDark,
+                    onClick = { onStartWorkout(session) }
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Badge circulaire du jour
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(CircleShape)
-                                    .background(statusColor),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = session.dayName.take(3).uppercase(),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 13.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(14.dp))
-
-                            Column {
-                                Text(
-                                    text = if (session.isRestDay) "Dimanche : Repos Actif" else session.splitType.title,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    color = DuoTextDark
-                                )
-                                Text(
-                                    text = if (session.isRestDay) "Sortie vélo douce ou régénération" else "${session.exercises.size} exercices • ${session.estimatedDurationMinutes} min",
-                                    fontSize = 13.sp,
-                                    color = DuoTextMuted
-                                )
-                            }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(session.title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = DuoTextDark)
+                            Text(session.exercises.drop(1).take(3).joinToString(" · ") { it.name },
+                                fontSize = 13.sp, color = DuoTextMuted)
+                            Text("${session.exercises.size} exercices · ${session.estimatedDurationMinutes} min",
+                                fontSize = 13.sp, color = DuoTextDark)
                         }
-
-                        Text(
-                            text = if (session.isRestDay) "🛌" else if (isToday) "⭐" else "▶",
-                            fontSize = 20.sp
-                        )
+                        Text("▶", fontSize = 20.sp, color = DuoOrangeDark)
                     }
                 }
             }

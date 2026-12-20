@@ -130,7 +130,8 @@ class GymPlanTest {
                 } else {
                     assertEquals(90000L, next.recoveryRemaining(1000))
                     assertEquals(steps[position + 1], next.workout.steps(next.light)[next.position])
-                    assertEquals(current.moveTo(position + 1), next.moveTo(next.position))
+                    assertEquals(current.copy(performance = next.performance).moveTo(position + 1), next.moveTo(next.position))
+                    assertEquals(setOf(position), next.performance.validatedSeconds.keys)
                     if (position == 6) assertEquals(Step(1, 2, 2), steps[next.position])
                 }
             }
@@ -144,8 +145,9 @@ class GymPlanTest {
         assertEquals(31000L, longer.recoveryRemaining(91000))
         assertEquals(0L, longer.recoveryRemaining(122000))
         assertEquals(0L, longer.recoveryRemaining(300000))
-        assertEquals(GymProgress(position = 2), longer.moveTo(longer.position))
-        assertEquals(GymProgress(position = 3), longer.moveTo(3))
+        assertEquals(rest.performance, longer.performance)
+        assertEquals(GymProgress(position = 2, performance = rest.performance), longer.moveTo(longer.position))
+        assertEquals(GymProgress(position = 3, performance = rest.performance), longer.moveTo(3))
     }
 
     @Test fun clockPausesResumesAndStopsAtZero() {

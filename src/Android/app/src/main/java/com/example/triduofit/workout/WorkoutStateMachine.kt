@@ -5,6 +5,7 @@ import com.example.triduofit.audio.TechnoBeatsPlayer
 import com.example.triduofit.audio.VoiceCommand
 import com.example.triduofit.data.SettingsRepository
 import com.example.triduofit.model.Exercise
+import com.example.triduofit.model.TargetType
 import com.example.triduofit.model.WorkoutSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,15 @@ data class WorkoutUiState(
     val completedIndices: List<Int> = emptyList(),
     val skippedIndices: List<Int> = emptyList()
 )
+
+internal enum class SetAction { FINISH, SKIP, EXIT }
+
+// From pause, GO resumes the series. Skipping and leaving can still save a partial count.
+internal fun WorkoutUiState.shouldReview(action: SetAction, available: Boolean): Boolean {
+    if (!available || currentExercise?.targetType != TargetType.REPETITIONS ||
+        currentExerciseIndex in completedIndices || currentExerciseIndex in skippedIndices) return false
+    return stepState == StepState.EXERCISING || (stepState == StepState.PAUSED && action != SetAction.FINISH)
+}
 
 class WorkoutStateMachine(
     private val session: WorkoutSession,
@@ -141,16 +151,23 @@ class WorkoutStateMachine(
             }
             StepState.EXERCISING -> {
                 val currentEx = _state.value.currentExercise
-                if (currentEx?.targetType == com.example.triduofit.model.TargetType.REPETITIONS) {
-                    // L'athlète signale qu'il a terminé ses répétitions !
-                    audioCoach.speak("Superbe série ! Bien joué !")
-                    onExerciseFinished(_state.value.currentExerciseIndex)
+                if (currentEx?.targetType == TargetType.REPETITIONS) {
+                    finishRepetitions()
                 } else {
                     audioCoach.speak("C'est déjà parti, donne tout !")
                 }
             }
             StepState.COMPLETED -> {}
         }
+    }
+
+    // The app may have been paused while the user was correcting the count.
+    internal fun finishRepetitions() {
+        val state = _state.value
+        if (state.currentExercise?.targetType != TargetType.REPETITIONS ||
+            (state.stepState != StepState.EXERCISING && state.stepState != StepState.PAUSED) ||
+            state.currentExerciseIndex in state.completedIndices || state.currentExerciseIndex in state.skippedIndices) return
+        onExerciseFinished(state.currentExerciseIndex)
     }
 
     private fun startExerciseStep(exerciseIndex: Int) {
@@ -201,9 +218,10 @@ class WorkoutStateMachine(
             return
         }
 
-        val nextExercise = session.exercises[nextIndex]
-
-        audioCoach.speak("Temps écoulé, bien joué ! Prends le temps de souffler et de boire un coup.") {
+        val cue = if (session.exercises[exerciseIndex].targetType == TargetType.REPETITIONS)
+            "Superbe série ! Prends le temps de souffler et de boire un coup."
+        else "Temps écoulé, bien joué ! Prends le temps de souffler et de boire un coup."
+        audioCoach.speak(cue) {
             // Passe à l'écran de l'atelier suivant, et attend calmement le GO
             prepareAtelier(nextIndex, isFirstAtelier = false)
         }
@@ -231,8 +249,8 @@ class WorkoutStateMachine(
         }
     }
 
-    fun handleVoiceCommand(command: VoiceCommand, rawSpeech: String) {
-        _state.value = _state.value.copy(lastVoiceCommandHeard = rawSpeech)
+    internal fun handleCommand(command: VoiceCommand, rawSpeech: String? = null) {
+        if (rawSpeech != null) _state.value = _state.value.copy(lastVoiceCommandHeard = rawSpeech)
 
         when (command) {
             VoiceCommand.GO -> triggerGo()
@@ -282,6 +300,9 @@ class WorkoutStateMachine(
     }
 
     fun pause() {
+        // Speaking another cue here would cancel the transition to the next exercise.
+        if (_state.value.currentExercise?.targetType == TargetType.REPETITIONS &&
+            _state.value.currentExerciseIndex in _state.value.completedIndices) return
         if (_state.value.stepState == StepState.EXERCISING) {
             previousStepState = _state.value.stepState
             timerJob?.cancel()

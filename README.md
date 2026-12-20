@@ -1,10 +1,24 @@
 # <img src="src/Web/wwwroot/assets/heavyfit.svg" width="56" alt="" align="absmiddle"> HeavyFit
 
-[![Télécharger le code source de la version 2.12 au format ZIP](src/Android/docs/apercu/telecharger.svg)](https://github.com/chouteau/heavyfit/archive/refs/tags/v2.12.zip)
+HeavyFit te guide pendant tes séances à la maison et en salle. Sur Android, tu peux t’entraîner hors connexion, sans compte. Si tu actives la synchronisation, **le site HeavyFit conserve en ligne l’historique de tes nouvelles séances**.
 
-[Découvrir la version 2.12](https://github.com/chouteau/heavyfit/releases/tag/v2.12) · Cette version propose uniquement le code source.
+## Ton historique dans le calendrier en ligne
 
-HeavyFit te guide d’un appareil à l’autre à la salle. Tu vois le mouvement à reproduire, le temps restant et, dès la récupération, la machine à rejoindre. Les séances se suivent à ton rythme, sans calendrier imposé.
+Choisis un membre de la famille et une date dans le **Calendrier**. Les jours marqués d’un point orange contiennent au moins une séance. Tu peux consulter l’heure de début, la durée et les exercices réalisés, avec les séries, les répétitions ou le temps d’effort enregistrés. Les séances partielles apparaissent aussi.
+
+![Calendrier HeavyFit en mode démonstration montrant deux séances le même jour et le détail des exercices réalisés](docs/calendrier-heavyfit.png)
+
+### Associer ton téléphone
+
+1. Sur le site, demande à l’administrateur d’ouvrir **Membres** et de choisir **Inviter son mobile** sur ton profil. Le QR code est valable dix minutes et ne sert qu’une fois.
+2. Sur Android, valide ton **nom ou pseudo** sur l’accueil, puis ouvre **Synchronisation → Scanner le QR code**. Cadre l’invitation pour récupérer automatiquement l’adresse du site et le code.
+3. Vérifie le site et le profil, puis appuie sur **Associer et synchroniser**. Une fois ta prochaine séance terminée, tu la retrouveras dans le calendrier dès que le téléphone l’aura transmise.
+
+Sur iPhone, ouvre **Connexion → Scanner mon invitation**, vérifie le profil et choisis **Confirmer et activer mon iPhone**.
+
+Si tu termines une séance sans réseau, le téléphone la garde en attente et réessaie dès que la connexion revient. Sur Android, les séances antérieures à l’association et les mesures cardio restent sur le téléphone. Tu peux suspendre les envois dans **Synchronisation → Envoi automatique**.
+
+[Configurer Android et Garmin](src/Android/docs/Application-locale.md) · [Configurer l’iPhone](src/iOS/README.md) · [Héberger son propre site HeavyFit](deploy/README.md)
 
 ## Ta séance sur l’écran extérieur du Samsung Galaxy Z Flip
 
@@ -34,4 +48,8 @@ La bibliothèque propose **60 démonstrations vidéo**. Choisis une zone du corp
 
 Les **sept séances** s’enchaînent dans l’ordre. Après la dernière, tu retrouves la première. Si tu dois t’interrompre, appuie sur **Pause** pour figer le chrono. Si tu quittes simplement l’application, le décompte continue et tu retrouves l’exercice en cours à ton retour.
 
-HeavyFit fonctionne **hors connexion et sans compte**. Les vidéos sont disponibles même sans réseau et ton historique reste sur ton téléphone.
+## Code source
+
+[![Télécharger les sources actuelles de HeavyFit au format ZIP](src/Android/docs/apercu/telecharger.svg)](https://github.com/chouteau/heavyfit/archive/refs/heads/main.zip)
+
+[L’ancienne version 2.12](https://github.com/chouteau/heavyfit/releases/tag/v2.12) reste disponible sous forme de code source.

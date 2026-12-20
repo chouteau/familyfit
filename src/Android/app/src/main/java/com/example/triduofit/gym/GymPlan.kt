@@ -1,5 +1,8 @@
 package com.example.triduofit.gym
 
+import com.example.triduofit.garmin.Performance
+import com.example.triduofit.garmin.WatchReading
+
 internal data class Machine(val id: String, val tile: Int, val name: String, val setup: String, val example: String)
 internal data class Station(val machine: Machine, val target: String, val sets: Int, val phase: Phase, val alternative: Machine? = null, val seconds: Int = 45)
 internal data class GymSession(val title: String, val stations: List<Station>)
@@ -202,17 +205,29 @@ internal data class GymProgress(
     val light: Boolean = true,
     val elapsedMs: Long = 0,
     val recoveryUntilMs: Long = 0,
-    val effortStartedAtMs: Long = 0
+    val effortStartedAtMs: Long = 0,
+    val performance: Performance = Performance()
 ) {
     val workout get() = gymSessions[session]
     val nextIndex get() = (session + 1) % gymSessions.size
     val inProgress get() = position >= 0
 
-    fun moveTo(to: Int) = copy(position = to, elapsedMs = 0, recoveryUntilMs = 0, effortStartedAtMs = 0)
+    fun moveTo(to: Int) = copy(position = to, elapsedMs = 0, recoveryUntilMs = 0, effortStartedAtMs = 0,
+        performance = if (to < 0) Performance() else performance.copy(pending = null))
+
+    fun measure(reading: WatchReading): GymProgress {
+        if (effortStartedAtMs == 0L || recoveryUntilMs != 0L) return this
+        val step = workout.steps(light).getOrNull(position) ?: return this
+        val station = workout.stations[step.index]
+        val name = station.machine.name + if (step.total > 1) " · Tour ${step.number}" else ""
+        val end = effortStartedAtMs + station.seconds * 1000L - elapsedMs
+        return copy(performance = performance.add(position, name, reading, effortStartedAtMs, end))
+    }
 
     fun startEffort(nowMs: Long, limit: Long): GymProgress {
         require(recoveryUntilMs == 0L && position in workout.steps(light).indices)
-        return copy(elapsedMs = if (elapsedMs >= limit) 0 else elapsedMs, effortStartedAtMs = nowMs)
+        return copy(elapsedMs = if (elapsedMs >= limit) 0 else elapsedMs, effortStartedAtMs = nowMs,
+            performance = if (performance.startedAtMs > 0) performance else performance.copy(startedAtMs = nowMs))
     }
 
     // Only the start timestamp crosses process boundaries. Use a monotonic clock while visible.
@@ -228,7 +243,14 @@ internal data class GymProgress(
     fun completeStep(nowMs: Long): GymProgress {
         val steps = workout.steps(light)
         require(position in steps.indices && recoveryUntilMs == 0L)
-        val next = moveTo(position + 1)
+        val limit = workout.stations[steps[position].index].seconds * 1000L
+        val spent = elapsedMs + if (effortStartedAtMs > 0) (nowMs - effortStartedAtMs).coerceAtLeast(0) else 0
+        val seconds = (spent.coerceIn(0, limit) / 1000).toInt()
+        val confirmed = performance.copy(
+            startedAtMs = performance.startedAtMs.takeIf { it > 0 } ?: (nowMs - seconds * 1000L),
+            validatedSeconds = performance.validatedSeconds + (position to seconds)
+        )
+        val next = copy(performance = confirmed).moveTo(position + 1)
         return if (next.position in steps.indices) next.copy(recoveryUntilMs = nowMs + RECOVERY_MS)
         else next
     }

@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.example.triduofit.data.DefaultDataRepository
-import com.example.triduofit.theme.TriDuofitTheme
+import com.example.triduofit.theme.HeavyFitTheme
 
 @Composable
 fun MainScreen(
@@ -45,11 +45,11 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun MainScreenPreview() {
-  TriDuofitTheme { MainScreen(listOf("Android")) }
+  HeavyFitTheme { MainScreen(listOf("Android")) }
 }
 
 @Preview(showBackground = true, widthDp = 340)
 @Composable
 fun MainScreenPortraitPreview() {
-  TriDuofitTheme { MainScreen(listOf("Android")) }
+  HeavyFitTheme { MainScreen(listOf("Android")) }
 }

@@ -16,7 +16,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.core.view.WindowCompat
 import com.example.triduofit.MainNavigation
 import com.example.triduofit.data.SettingsRepository
-import com.example.triduofit.theme.TriDuofitTheme
+import com.example.triduofit.theme.HeavyFitTheme
 import com.example.triduofit.ui.settings.SettingsScreen
 import com.example.triduofit.ui.workout.WorkoutSuccessScreen
 import org.junit.After
@@ -57,7 +57,7 @@ class AudioAndRecapTest {
 
     @Test fun partialRecap_hasAlignedStatsAndSeparatedAction() {
         var continued = false
-        compose.setContent { TriDuofitTheme { WorkoutSuccessScreen(false) { continued = true } } }
+        compose.setContent { HeavyFitTheme { WorkoutSuccessScreen(false) { continued = true } } }
         assertStatsAlign()
         val summary = compose.onNodeWithTag("family_summary").fetchSemanticsNode().boundsInRoot
         val button = compose.onNodeWithTag("continue_button").fetchSemanticsNode().boundsInRoot
@@ -69,7 +69,7 @@ class AudioAndRecapTest {
     }
 
     @Test fun completedRecap_preservesReward() {
-        compose.setContent { TriDuofitTheme { WorkoutSuccessScreen(true) {} } }
+        compose.setContent { HeavyFitTheme { WorkoutSuccessScreen(true) {} } }
         assertStatsAlign()
         compose.onNodeWithText("+60 XP").assertIsDisplayed()
         compose.onNodeWithText("Séance terminée !").assertIsDisplayed()
@@ -80,7 +80,7 @@ class AudioAndRecapTest {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1.3f)) {
-                TriDuofitTheme { Box(Modifier.requiredSize(320.dp, 568.dp)) { WorkoutSuccessScreen(false) {} } }
+                HeavyFitTheme { Box(Modifier.requiredSize(320.dp, 568.dp)) { WorkoutSuccessScreen(false) {} } }
             }
         }
         compose.onNodeWithText("Continuer").assertIsDisplayed()
@@ -92,7 +92,7 @@ class AudioAndRecapTest {
     @Test fun audioSettings_localVoiceMusicAndCadence() {
         val settings = SettingsRepository(context)
         settings.setTechnoEnabled(true)
-        compose.setContent { TriDuofitTheme { SettingsScreen {} } }
+        compose.setContent { HeavyFitTheme { SettingsScreen {} } }
         compose.onNodeWithText("Écouter la voix").assertIsDisplayed()
         screenshot("phone-settings-voice")
         compose.onNodeWithText("Musique").performClick()
@@ -115,12 +115,12 @@ class AudioAndRecapTest {
     }
 
     @Test fun familyHome_opensSettingsDirectlyAndReturns() {
-        compose.setContent { TriDuofitTheme { MainNavigation() } }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Voix et musique").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Voix et musique").performClick()
+        compose.setContent { HeavyFitTheme { MainNavigation() } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Réglages").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Réglages").performClick()
         compose.onNodeWithText("La voix de ton coach").assertIsDisplayed()
         compose.onNodeWithText("Retour").performClick()
-        compose.onNodeWithText("FamilyFit").assertIsDisplayed()
+        compose.onNodeWithText("HeavyFit").assertIsDisplayed()
         screenshot("phone-family-home")
     }
 

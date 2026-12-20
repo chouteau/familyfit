@@ -19,6 +19,7 @@ import com.example.triduofit.audio.AudioCoachService
 import com.example.triduofit.audio.TechnoBeatsPlayer
 import com.example.triduofit.data.SettingsRepository
 import com.example.triduofit.notification.NotificationScheduler
+import com.example.triduofit.family.SiteSettings
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -50,7 +51,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text("Voix et musique", style = MaterialTheme.typography.titleLarge) },
+                title = { Text("Réglages", style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Retour") } }
             )
         }
@@ -58,7 +59,7 @@ fun SettingsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(insets).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             @Suppress("DEPRECATION")
             TabRow(selectedTabIndex = tab, modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
-                listOf("Voix", "Musique", "Rappels").forEachIndexed { index, label ->
+                listOf("Voix", "Musique", "Rappels", "Site").forEachIndexed { index, label ->
                     Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
                 }
             }
@@ -109,6 +110,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
+                        3 -> item { SiteSettings() }
                         else -> {
                             item { SettingsHeading("Garder le rendez-vous", "Un rappel quotidien pour retrouver ton coach.") }
                             item {

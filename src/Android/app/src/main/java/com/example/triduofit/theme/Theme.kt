@@ -5,11 +5,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val DuolingoColorScheme = lightColorScheme(
-    primary = Color(0xFF306B0C),
+private val HeavyFitColorScheme = lightColorScheme(
+    primary = Color(0xFF101215),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD7FFB8),
-    onPrimaryContainer = Color(0xFF245208),
+    primaryContainer = Color(0xFFFFEBD6),
+    onPrimaryContainer = Color(0xFF101215),
 
     secondary = DuoBlue,
     onSecondary = Color.White,
@@ -28,11 +28,11 @@ private val DuolingoColorScheme = lightColorScheme(
 )
 
 @Composable
-fun TriDuofitTheme(
+fun HeavyFitTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = DuolingoColorScheme,
+        colorScheme = HeavyFitColorScheme,
         typography = Typography,
         content = content
     )

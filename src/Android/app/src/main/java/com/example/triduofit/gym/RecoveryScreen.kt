@@ -1,5 +1,8 @@
 package com.example.triduofit.gym
 
+import com.example.triduofit.garmin.LiveCardio
+import com.example.triduofit.garmin.LocalWatch
+
 import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,8 +59,9 @@ internal fun RecoveryScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 500.dp
+        val header = if (LocalWatch.current?.selected != null) 220.dp else 190.dp
         val size = minOf((maxWidth - 36.dp) / 2,
-            if (compact) (maxHeight - 190.dp).coerceIn(100.dp, 168.dp) else 240.dp)
+            if (compact) (maxHeight - header).coerceIn(100.dp, 168.dp) else 240.dp)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -72,6 +76,7 @@ internal fun RecoveryScreen(
                     fontWeight = FontWeight.Black, color = Ember,
                     style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"))
             }
+            LiveCardio()
             Text("À suivre · " + machine.name, fontSize = if (compact) 19.sp else 24.sp,
                 lineHeight = if (compact) 22.sp else 28.sp, fontWeight = FontWeight.Bold)
             Text(station.phase.label + " · " + station.target, fontSize = 14.sp,

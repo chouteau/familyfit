@@ -3,6 +3,8 @@ package com.example.triduofit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -16,6 +18,11 @@ import com.example.triduofit.ui.workout.WorkoutSuccessScreen
 
 @Composable
 fun MainNavigation() {
+    com.example.triduofit.garmin.WatchProvider { FamilyNavigation() }
+}
+
+@Composable
+private fun FamilyNavigation() {
     val context = LocalContext.current
     val backStack = rememberNavBackStack(FamilyNavKey)
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
@@ -36,6 +43,19 @@ fun MainNavigation() {
             if (resume && backStack.lastOrNull() == FamilyNavKey) backStack.add(GymNavKey)
         }
         checked = true
+    }
+    val view = LocalView.current
+    val darkBackground = backStack.lastOrNull() == FamilyNavKey || backStack.lastOrNull() == GymNavKey
+    DisposableEffect(view, darkBackground) {
+        val bars = (view.context as? android.app.Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        val light = bars?.isAppearanceLightStatusBars
+        val navigation = bars?.isAppearanceLightNavigationBars
+        bars?.isAppearanceLightStatusBars = !darkBackground
+        bars?.isAppearanceLightNavigationBars = !darkBackground
+        onDispose {
+            if (light != null) bars.isAppearanceLightStatusBars = light
+            if (navigation != null) bars.isAppearanceLightNavigationBars = navigation
+        }
     }
     if (!checked) return
     NavDisplay(backStack = backStack, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() }, entryProvider = entryProvider {

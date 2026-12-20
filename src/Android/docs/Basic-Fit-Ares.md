@@ -153,10 +153,10 @@ Si le leg curl est absent, allonge-toi sur un tapis, genoux fléchis, pieds à p
 
 ## Z Flip7
 
-Ouvre FamilyFit puis **Ma séance Basic-Fit**. Choisis un ou deux tours et touche **Démarrer l’échauffement**. Le chrono est un repère. Pour la musculation, il propose 45 secondes par série. Garde tes répétitions et un geste maîtrisé comme priorité. Tu peux valider dès que tu as terminé ou souffler avant de continuer.
+Ouvre HeavyFit puis **Ma séance Basic-Fit**. Choisis un ou deux tours et touche **Démarrer l’échauffement**. Le chrono est un repère. Pour la musculation, il propose 45 secondes par série. Garde tes répétitions et un geste maîtrisé comme priorité. Tu peux valider dès que tu as terminé ou souffler avant de continuer.
 
 - **Start** lance ou reprend le décompte et la démonstration animée.
-- Le chrono continue quand tu plies le téléphone ou quittes l’application. Sur le Z Flip7, FamilyFit demande à afficher les exercices et les récupérations par-dessus le verrouillage. Toute personne ayant le téléphone en main peut alors utiliser les commandes de la séance. Si le téléphone est verrouillé, Android demande de le déverrouiller pour quitter la séance et accéder au programme ou à l’accueil.
+- Le chrono continue quand tu plies le téléphone ou quittes l’application. Sur le Z Flip7, HeavyFit demande à afficher les exercices et les récupérations par-dessus le verrouillage. Toute personne ayant le téléphone en main peut alors utiliser les commandes de la séance. Si le téléphone est verrouillé, Android demande de le déverrouiller pour quitter la séance et accéder au programme ou à l’accueil.
 - **Pause** arrête le mouvement et enregistre le temps écoulé sur ton téléphone.
 - **Terminé** lance une récupération de 1 min 30 après l’échauffement et entre les séries, y compris au changement de tour. Après le dernier poste, tu passes directement au bilan.
 - Pendant la récupération, regarde à gauche le cliché du club ou l’illustration de l’appareil suivant et à droite le mouvement. Utilise **+30 s** pour prolonger ou **Suivant** pour écourter. Le décompte continue si tu quittes cet écran.

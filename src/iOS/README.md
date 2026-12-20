@@ -6,15 +6,15 @@ Le workflow GitHub compile et exécute les tests sans signature sur un simulateu
 
 ## Compilation sur Mac
 
-Ouvrir `FamilyFit.xcodeproj` dans Xcode 16 ou plus récent. Sélectionner le scheme partagé `FamilyFit`. Dans Signing & Capabilities, choisir ton équipe Apple Developer pour un appareil physique. Le bundle ID est `info.chouteau.familyfit`.
+Ouvrir `HeavyFit.xcodeproj` dans Xcode 16 ou plus récent. Sélectionner le scheme partagé `HeavyFit`. Dans Signing & Capabilities, choisir ton équipe Apple Developer pour un appareil physique. Le bundle ID est `info.chouteau.familyfit`.
 
 Compilation sans signature :
 
 ```sh
-xcodebuild -project FamilyFit.xcodeproj -scheme FamilyFit -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project HeavyFit.xcodeproj -scheme HeavyFit -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-Tests : choisir un simulateur iPhone installé dans Xcode, puis `Product > Test` ; le scheme inclut `FamilyFitTests`. Pour le terminal, utiliser sa destination exacte listée par `xcodebuild -showdestinations -scheme FamilyFit`.
+Tests : choisir un simulateur iPhone installé dans Xcode, puis `Product > Test` ; le scheme inclut `HeavyFitTests`. Pour le terminal, utiliser sa destination exacte listée par `xcodebuild -showdestinations -scheme HeavyFit`.
 
 ## Distribution privée
 

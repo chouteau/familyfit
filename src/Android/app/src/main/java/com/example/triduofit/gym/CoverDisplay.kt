@@ -51,7 +51,7 @@ internal fun FollowCoverDisplay() {
             val intent = Intent(activity, activity.javaClass)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val allowed = manager.isActivityStartAllowedOnDisplay(activity, coverId, intent)
-            android.util.Log.i("FamilyFitCover", "Fold detected, transfer allowed=$allowed")
+            android.util.Log.i("HeavyFitCover", "Fold detected, transfer allowed=$allowed")
             if (!allowed) return
             val options = ActivityOptions.makeBasic().setLaunchDisplayId(coverId)
             try {
@@ -90,7 +90,7 @@ internal fun FollowCoverDisplay() {
                     if (armed && hinge != null) {
                         sensors.registerListener(angleListener, hinge, SensorManager.SENSOR_DELAY_UI)
                     }
-                    android.util.Log.i("FamilyFitCover", "Workout display=${view.display?.displayId}, armed=$armed")
+                    android.util.Log.i("HeavyFitCover", "Workout display=${view.display?.displayId}, armed=$armed")
                 }
                 Lifecycle.Event.ON_PAUSE -> {
                     sensors.unregisterListener(angleListener)

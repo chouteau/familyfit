@@ -7,13 +7,14 @@ plugins {
 
 android {
     namespace = "com.example.triduofit"
+    sourceSets["androidTest"].assets.srcDir("schemas")
     compileSdk = 36
     defaultConfig {
         applicationId = "com.example.familiyfit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.12"
+        versionCode = 21
+        versionName = "2.19"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -46,6 +47,9 @@ kotlin {
 }
 
 dependencies {
+  implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+  implementation("com.google.zxing:core:3.5.3")
+  implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0")
   implementation("androidx.room:room-runtime:2.8.5")
   implementation("androidx.room:room-ktx:2.8.5")
   ksp("androidx.room:room-compiler:2.8.5")

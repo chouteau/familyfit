@@ -1,10 +1,19 @@
-# Ressources visuelles
+# Identité visuelle HeavyFit
 
-- Mascotte iOS `Mascot.imageset` : illustration créée avec l’outil ImageGen intégré le 8 novembre 2026 à partir de la maquette d’accueil approuvée par l’utilisateur ; sortie PNG avec transparence. Aucun logo d’organisation tierce repris.
-- L’icône iPhone reprend le PNG 1024×1024 déjà présent dans les ressources Android du dépôt.
+![Pélican HeavyFit](../src/Web/wwwroot/assets/heavyfit.svg)
+
+Le [tracé SVG](../src/Web/wwwroot/assets/heavyfit.svg) reprend le pélican créé avec ImageGen intégré. Le dessin vectoriel utilise deux aplats, orange `#FF832E` et noir anthracite `#101215`, comme le lecteur Android.
+
+- Le Web utilise le SVG pour le logo et l’icône du navigateur.
+- Android réutilise le tracé de `ic_pelican.xml` pour l’accueil, le coach, les notifications et l’icône adaptative. Une marge de 19 % protège le motif lors du recadrage par le lanceur.
+- Sur iPhone, le catalogue `Assets.xcassets` contient l’icône opaque de 1 024 px et la version aux coins arrondis pour les écrans de l’application.
+- La montre utilise une version circulaire de 40 px sur fond noir dans `garmin/resources/icon.svg`.
+
+## Consigne de création
+
+> Logo de HeavyFit, application sportive. Un seul emblème carré sans texte. Dessiner une tête et un cou de pélican de profil vers la droite en aplat orange vif #FF832E sur fond uni noir anthracite #101215, exactement deux couleurs. Long bec incliné, large poche arrondie très reconnaissable, œil décidé, cou puissant en courbe et petite crête effilée vers l’arrière. Silhouette compacte et dynamique, découpes en négatif franches, très peu de formes, lisible à 32 px. Centré dans un disque invisible de 80 % du carré. Aucun cercle visible, aucune bordure, ni dégradé, ni ombre, ni maquette.
+
+## Autres ressources
+
 - Les images et vidéos d’exercices proviennent des ressources Android existantes. Le catalogue commun conserve leurs identifiants et noms de fichiers.
 - Police Nunito Sans variable, version servie par Google Fonts, auto-hébergée en WOFF2. Licence SIL Open Font License jointe avec la police. Aucun appel Google Fonts n’est nécessaire au chargement de l’application.
-
-## Description de la mascotte
-
-> Create a single isolated production-ready transparent PNG mascot asset for the approved FamilyFit interface shown in the reference. The reference is the character/style authority, NOT an image to reproduce as a screenshot. Extract/recreate ONLY the happy white athletic seagull on the top-right banner: expressive large orange beak, blue swimming goggles lifted on forehead, white feathers, dark navy wings, small orange sports suit, one raised waving wing, orange feet, friendly confident smiling face, tasteful crisp cartoon rendering with clean outlines. Show full character with a little black-and-white finish flag beside it, no background, no interface, no lettering, no logos, no border, no drop shadow outside the character. Very polished joyful illustration matching the reference character; not photorealistic, not clip art. Composition full-body centered with generous clear transparent space at edges. Intended rendered size 220px tall, details must remain legible. Actual transparent background required.
