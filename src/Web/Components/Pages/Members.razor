@@ -13,7 +13,7 @@
 }
 @if (_invitation != null)
 {
-    <section class="panel invitation-panel"><div><h2>Invitation de @_invitedName</h2><p>Sur Android, ouvre « Synchronisation » et saisis ce code. Sur iPhone, scanne le QR code. Usage unique, valable dix minutes.</p><strong class="display-code">@_invitation.Code</strong><p class="muted">Expiration : @TimeZoneInfo.ConvertTime(_invitation.ExpiresAtUtc, FamilyCalendar.Paris).ToString("HH:mm", French)</p><button class="button secondary small" @onclick="() => _invitation = null">Masquer l’invitation</button></div><QrCode Payload="@_invitation.QrPayload" /></section>
+    <section class="panel invitation-panel"><div><h2>Invitation de @_invitedName</h2><p>Sur Android, ouvre « Synchronisation » puis « Scanner le QR code ». Vérifie le site et ton profil, puis appuie sur « Associer et synchroniser ». Sur iPhone, scanne le QR code. Tu peux aussi saisir le code ci-dessous. Invitation à usage unique, valable dix minutes.</p><strong class="display-code">@_invitation.Code</strong><p class="muted">Expiration : @TimeZoneInfo.ConvertTime(_invitation.ExpiresAtUtc, FamilyCalendar.Paris).ToString("HH:mm", French)</p><button class="button secondary small" @onclick="() => _invitation = null">Masquer l’invitation</button></div><QrCode Payload="@_invitation.QrPayload" /></section>
 }
 @if (_form != null)
 {
