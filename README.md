@@ -2,6 +2,8 @@
 
 HeavyFit te guide pendant tes séances à la maison et en salle. Sur Android, tu peux t’entraîner hors connexion, sans compte. Si tu actives la synchronisation, **le site HeavyFit conserve en ligne l’historique de tes nouvelles séances**.
 
+Avec [**HeavyFit Reps**](#heavyfit-reps-sur-ta-montre-garmin), l’application pour montre Garmin, tu peux aussi piloter tes exercices et suivre tes répétitions au poignet.
+
 ## Ton historique dans le calendrier en ligne
 
 Choisis un membre de la famille et une date dans le **Calendrier**. Les jours marqués d’un point orange contiennent au moins une séance. Tu peux consulter l’heure de début, la durée et les exercices réalisés, avec les séries, les répétitions ou le temps d’effort enregistrés. Les séances partielles apparaissent aussi.
@@ -19,6 +21,16 @@ Sur iPhone, ouvre **Connexion → Scanner mon invitation**, vérifie le profil e
 Si tu termines une séance sans réseau, le téléphone la garde en attente et réessaie dès que la connexion revient. Sur Android, les séances antérieures à l’association et les mesures cardio restent sur le téléphone. Tu peux suspendre les envois dans **Synchronisation → Envoi automatique**.
 
 [Configurer Android et Garmin](src/Android/docs/Application-locale.md) · [Configurer l’iPhone](src/iOS/README.md) · [Héberger son propre site HeavyFit](deploy/README.md)
+
+## HeavyFit Reps sur ta montre Garmin
+
+Choisis ta séance sur Android, puis ouvre **HeavyFit Reps** sur ta Garmin fēnix 6 compatible. La montre affiche le nom de l’exercice, ta fréquence cardiaque et le temps de récupération entre les séries.
+
+- Appuie sur **START** pour lancer l’exercice, le mettre en pause ou le reprendre.
+- La montre transmet les mouvements de ton poignet au téléphone pour estimer le nombre de répétitions. Si besoin, corrige le compteur avec **UP** et **DOWN**.
+- Termine la série et valide le nombre de répétitions sur ton téléphone.
+
+[Installer HeavyFit Reps par USB et associer la montre à Android](src/Android/docs/Application-locale.md#montre-garmin)
 
 ## Ta séance sur l’écran extérieur du Samsung Galaxy Z Flip
 
