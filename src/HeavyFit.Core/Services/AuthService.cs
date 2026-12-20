@@ -203,10 +203,10 @@ public sealed class AuthService(IDbContextFactory<FamilyDb> factory, TimeProvide
     {
         if (user.Identity?.IsAuthenticated != true || user.FindFirstValue("method") != "browser" ||
             !Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var memberId) || !Guid.TryParse(user.FindFirstValue("bootstrap-session"), out var sessionId))
-            throw new DomainException("Session initiale non autorisée.", 401);
+            throw new DomainException("Session administrateur non autorisée.", 401);
         await using var db = await factory.CreateDbContextAsync(ct);
         var valid = await db.BrowserSessions.AsNoTracking().AnyAsync(x => x.Id == sessionId && x.MemberId == memberId && x.DeviceId == null && x.RevokedAtUtc == null && x.ExpiresAtUtc > Now, ct);
-        if (!valid || !await db.Members.AsNoTracking().AnyAsync(x => x.Id == memberId && x.IsAdmin, ct)) throw new DomainException("Ta session a expiré. Demande un lien personnel.", 401);
+        if (!valid || !await db.Members.AsNoTracking().AnyAsync(x => x.Id == memberId && x.IsAdmin, ct)) throw new DomainException("Ta session a expiré. Saisis à nouveau ton code de connexion.", 401);
         return new(memberId, true, Guid.Empty, sessionId);
     }
 

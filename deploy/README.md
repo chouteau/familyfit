@@ -2,7 +2,7 @@
 
 Créer le projet `heavyfit` avec le fichier `compose.yaml` du dépôt et renseigner son `.env` sur le serveur à partir de `example.env`. Remplacer les exemples de réseau, d’adresses et de domaine. Le domaine est un nom DNS sans protocole ni chemin. Le réseau Traefik et le volume désigné par `HEAVYFIT_DATA_VOLUME` doivent déjà exister. Pour une migration, utiliser le nom physique du volume en service. Le fichier SQLite reste `familyfit.db`.
 
-Laisser les clés d’amorçage et MCP vides pour désactiver ces accès. Conserver les secrets dans Arcane. Le serveur lit l’origine HTTPS générée par Compose via `HEAVYFIT_PUBLIC_URL`.
+Pour ouvrir une session administrateur de 12 heures, saisir sur la page de connexion le GUID aléatoire défini dans `HEAVYFIT_BOOTSTRAP_CODE`. Ce code reste valable après déconnexion. Il donne accès au profil administrateur et doit rester privé. Le laisser vide pour désactiver cet accès. La clé MCP est indépendante. Conserver les secrets dans Arcane. Le serveur lit l’origine HTTPS générée par Compose via `HEAVYFIT_PUBLIC_URL`.
 
 ## Publication
 

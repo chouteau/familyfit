@@ -52,14 +52,31 @@ window.heavyFit = (() => {
     if (response.ok || response.status === 401) window.location.replace('/login');
   }
   async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
-  async function completeBootstrap(input) {
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (form.id !== 'admin-login') return;
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const input = form.querySelector('#admin-code');
+    const error = form.querySelector('#bootstrap-error');
+    const code = input.value.trim();
+    input.value = '';
+    error.textContent = '';
+    button.disabled = true;
     try {
-      const response = await fetch('/api/v1/auth/bootstrap', { method: 'POST', headers, credentials: 'same-origin', body: JSON.stringify(input) });
-      if (response.ok) { window.location.replace('/'); return null; }
-      if (response.status === 429) return 'Trop de tentatives. Réessaie dans une minute.';
-      const problem = await response.json();
-      return problem.detail || 'Initialisation indisponible. Vérifie le code ou utilise ton lien personnel.';
-    } catch { return 'Le réseau est indisponible. Vérifie ta connexion puis réessaie.'; }
-  }
-  return { login: { start, stop, copy, takeLinkSecret }, logout, copyText, completeBootstrap, revealElement: element => element?.scrollIntoView({ block: 'center' }) };
+      const response = await fetch('/api/v1/auth/bootstrap', {
+        method: 'POST', headers, credentials: 'same-origin', redirect: 'error', body: JSON.stringify({ code })
+      });
+      if (response.ok) { window.location.replace('/'); return; }
+      error.textContent = response.status === 429 ? 'Trop de tentatives. Réessaie dans une minute.'
+        : response.status === 403 ? 'Code de connexion incorrect ou indisponible.'
+        : 'Connexion indisponible. Réessaie plus tard.';
+    } catch {
+      error.textContent = 'Le réseau est indisponible. Vérifie ta connexion puis réessaie.';
+    }
+    button.disabled = false;
+    input.focus();
+  });
+  return { login: { start, stop, copy, takeLinkSecret }, logout, copyText, revealElement: element => element?.scrollIntoView({ block: 'center' }) };
 })();

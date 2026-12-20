@@ -292,7 +292,6 @@ h1[tabindex="-1"]:focus{outline:none}
 
 .private-link-secret{display:block;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;padding:16px;background:var(--accent-soft);border-radius:10px;font-size:.85rem;margin:14px 0}
 
-.bootstrap-fields{text-align:left;margin-top:24px}
 .history-layout{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.1fr);align-items:start;gap:clamp(18px,3vw,42px);margin-top:24px}
 .month-panel,.session-panel{padding:clamp(16px,2vw,28px);min-width:0}
 .month-nav,.month-footer,.session-panel li{display:flex;align-items:center;justify-content:space-between;gap:12px}
