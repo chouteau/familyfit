@@ -8,9 +8,18 @@ Laisser les clés d’amorçage et MCP vides pour désactiver ces accès. Conser
 
 Le workflow HeavyFit Web teste la solution et le conteneur. Sur `main`, une modification du serveur ou du déploiement publie la même image sous `ghcr.io/chouteau/heavyfit:latest` et sous `sha-<commit>`. Le lancement manuel sur `main` est également disponible.
 
-Configurer dans GitHub Actions le secret `HEAVYFIT_DEPLOY_WEBHOOK` avec l’URL du webhook de redéploiement limité au projet, la variable `HEAVYFIT_PUBLIC_URL` avec l’origine HTTPS à contrôler et `HEAVYFIT_DEPLOY_ENABLED=true`. Arcane doit pouvoir lire le paquet GHCR. Le workflow déclenche le redéploiement et vérifie le SHA complet sur `/health`. Les changements du fichier Compose et du .env sont à reporter dans Arcane avant la publication.
+GitHub utilise son jeton temporaire pour publier dans GHCR. Toutes les autorisations de déploiement restent sur le serveur. Arcane doit pouvoir lire le paquet GHCR. Reporter les changements de Compose et du .env dans Arcane avant la publication.
 
-Pour revenir à une version compatible avec les données, suspendre le déploiement automatique et sélectionner temporairement son tag SHA dans Arcane. Rétablir `latest` et le déploiement automatique après correction.
+## Déploiement côté serveur
+
+Le minuteur `heavyfit-deploy.timer` consulte toutes les cinq minutes le dernier lancement Web sur `main` via l’API publique GitHub. Seuls les envois et lancements manuels réussis sont admissibles. Le service appelle Arcane sur l’interface locale, vérifie le SHA complet et la santé SQLite sur `/health` puis mémorise le lancement traité. Lors de la première exécution, une révision déjà en service est reconnue sans redémarrage.
+
+1. Installer `reconcile.sh` dans `/usr/local/lib/heavyfit/` et les deux unités `heavyfit-deploy.*` dans `/etc/systemd/system/`. Le service utilise curl et jq.
+2. Créer `/etc/heavyfit` en mode 0700 sous root. Dans `site`, renseigner `HEAVYFIT_PUBLIC_URL` avec l’origine HTTPS sans barre finale.
+3. Créer un webhook Arcane de redéploiement limité au projet HeavyFit. Dans `/etc/heavyfit/arcane` en mode 0600, définir la seule option curl `url` avec l’URL du webhook sur l’interface de boucle locale. systemd fournit ce fichier au service via `LoadCredential`.
+4. Exécuter `systemctl daemon-reload`, `systemctl start heavyfit-deploy.service` puis `systemctl enable --now heavyfit-deploy.timer`. Vérifier avec `journalctl -u heavyfit-deploy.service`.
+
+Pour revenir à une version compatible avec les données, arrêter le minuteur de déploiement et sélectionner temporairement son tag SHA dans Arcane. Rétablir `latest` et le minuteur après correction.
 
 ## Sauvegarde
 

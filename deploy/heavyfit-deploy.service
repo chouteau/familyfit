@@ -1,0 +1,22 @@
+[Unit]
+Description=Deploy the validated HeavyFit image through local Arcane
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=heavyfit-deploy
+StateDirectoryMode=0700
+EnvironmentFile=/etc/heavyfit/site
+LoadCredential=arcane:/etc/heavyfit/arcane
+ExecStart=/bin/sh /usr/local/lib/heavyfit/reconcile.sh
+TimeoutStartSec=12min
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

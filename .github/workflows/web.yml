@@ -73,28 +73,3 @@ jobs:
           docker push "$IMAGE:sha-$GITHUB_SHA"
           docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:latest"
-
-  deploy:
-    needs: web
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HEAVYFIT_DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    permissions: {}
-    steps:
-      - name: Redeploy HeavyFit in Arcane
-        env:
-          WEBHOOK: ${{ secrets.HEAVYFIT_DEPLOY_WEBHOOK }}
-        run: curl --fail --silent --max-time 180 --output /dev/null --request POST "${WEBHOOK:?}"
-      - name: Verify the deployed revision
-        env:
-          PUBLIC_URL: ${{ vars.HEAVYFIT_PUBLIC_URL }}
-        run: |
-          for attempt in {1..45}; do
-            if curl -fsS --max-time 6 -D headers -o health "${PUBLIC_URL:?}/health?sha=$GITHUB_SHA" &&
-               grep -Fxq Healthy health && grep -Fiq "X-HeavyFit-Revision: $GITHUB_SHA" headers; then
-              echo "Healthy at $GITHUB_SHA"
-              exit 0
-            fi
-            sleep 4
-          done
-          exit 1
