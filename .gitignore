@@ -40,10 +40,18 @@ google-services.json
 *.key
 *.env*
 
-# FamilyFit generated files
+# HeavyFit generated files
 **/bin/
 **/obj/
 /src/*/data/
+# Windows matches the Core source directory with the runtime data rule above.
+!/src/HeavyFit.Core/Data/
+/src/HeavyFit.Core/Data/*
+!/src/HeavyFit.Core/Data/*.cs
+!/src/HeavyFit.Core/Data/exercises.json
+!/src/HeavyFit.Core/Data/Migrations/
+/src/HeavyFit.Core/Data/Migrations/*
+!/src/HeavyFit.Core/Data/Migrations/*.cs
 **/.build/
 **/DerivedData/
 **/xcuserdata/
@@ -58,3 +66,4 @@ backups/
 
 
 **/.playwright-cli/
+!deploy/example.env

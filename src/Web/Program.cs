@@ -2,19 +2,19 @@ using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using ChannelMediator;
-using FamilyFit.Contracts;
-using FamilyFit.Core.Data;
-using FamilyFit.Core.Handlers.Family;
-using FamilyFit.Core.Services;
-using FamilyFit.Web.Components;
-using FamilyFit.Web.Services;
+using HeavyFit.Contracts;
+using HeavyFit.Core.Data;
+using HeavyFit.Core.Handlers.Family;
+using HeavyFit.Core.Services;
+using HeavyFit.Web.Components;
+using HeavyFit.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
-using FamilyFit.Web.Mcp;
+using HeavyFit.Web.Mcp;
 using ModelContextProtocol.AspNetCore;
 
 if (args.Contains("--healthcheck"))
@@ -25,17 +25,17 @@ if (args.Contains("--healthcheck"))
     return;
 }
 var builder = WebApplication.CreateBuilder(args);
-var dataDirectory = Path.GetFullPath(builder.Configuration["FamilyFit:DataDirectory"] ?? Path.Combine(builder.Environment.ContentRootPath, "data"));
+var dataDirectory = Path.GetFullPath(builder.Configuration["HEAVYFIT_DATA_DIRECTORY"] ?? Path.Combine(builder.Environment.ContentRootPath, "data"));
 Directory.CreateDirectory(dataDirectory);
-builder.Configuration["FamilyFit:DataDirectory"] = dataDirectory;
-var demo = builder.Configuration.GetValue<bool>("FamilyFit:Demo");
+builder.Configuration["HEAVYFIT_DATA_DIRECTORY"] = dataDirectory;
+var demo = builder.Configuration.GetValue<bool>("HEAVYFIT_DEMO");
 if (demo && !builder.Environment.IsDevelopment()) throw new InvalidOperationException("Le mode démonstration est interdit en production.");
 builder.Services.AddDbContextFactory<FamilyDb>((services, options) =>
 {
     var config = services.GetRequiredService<IConfiguration>();
-    var directory = Path.GetFullPath(config["FamilyFit:DataDirectory"]!);
+    var directory = Path.GetFullPath(config["HEAVYFIT_DATA_DIRECTORY"]!);
     Directory.CreateDirectory(directory);
-    var database = Path.Combine(directory, config.GetValue<bool>("FamilyFit:Demo") ? "familyfit-demo.db" : "familyfit.db");
+    var database = Path.Combine(directory, config.GetValue<bool>("HEAVYFIT_DEMO") ? "familyfit-demo.db" : "familyfit.db");
     options.UseSqlite($"Data Source={database};Foreign Keys=True;Default Timeout=15");
 });
 builder.Services.AddSingleton(TimeProvider.System);
@@ -53,8 +53,8 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, FamilyAuthenticationStateProvider>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDirectory, "keys"))).SetApplicationName("FamilyFit");
-builder.Services.AddAuthentication(options => { options.DefaultScheme = "FamilyFit"; options.DefaultChallengeScheme = "FamilyFit"; })
-    .AddPolicyScheme("FamilyFit", null, options => options.ForwardDefaultSelector = context => context.Request.Path.StartsWithSegments("/mcp") ? "Agent" : context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? "Device" : CookieAuthenticationDefaults.AuthenticationScheme)
+builder.Services.AddAuthentication(options => { options.DefaultScheme = "HeavyFit"; options.DefaultChallengeScheme = "HeavyFit"; })
+    .AddPolicyScheme("HeavyFit", null, options => options.ForwardDefaultSelector = context => context.Request.Path.StartsWithSegments("/mcp") ? "Agent" : context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? "Device" : CookieAuthenticationDefaults.AuthenticationScheme)
     .AddScheme<AuthenticationSchemeOptions, DeviceAuthenticationHandler>("Device", null)
     .AddScheme<AuthenticationSchemeOptions, AgentAuthenticationHandler>("Agent", null)
     .AddCookie(options =>
@@ -92,17 +92,24 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+if (!Uri.TryCreate(app.Configuration["HEAVYFIT_PUBLIC_URL"], UriKind.Absolute, out var publicUrl)
+    || publicUrl.Scheme != Uri.UriSchemeHttps || publicUrl.UserInfo.Length != 0
+    || publicUrl.PathAndQuery != "/" || publicUrl.Fragment.Length != 0)
+    throw new InvalidOperationException("HEAVYFIT_PUBLIC_URL doit contenir l’origine HTTPS du site.");
+
 app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/error", createScopeForErrors: true); app.UseHsts(); }
 app.Use(async (context, next) =>
 {
+    if (context.Request.Path == "/health" && app.Configuration["HEAVYFIT_REVISION"] is { Length: 40 } revision)
+        context.Response.Headers["X-HeavyFit-Revision"] = revision;
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/media") || context.Request.Path.StartsWithSegments("/mcp") || context.Request.Path == "/login") context.Response.Headers.CacheControl = "no-store";
     if (context.Request.Path.StartsWithSegments("/mcp") && context.Request.Headers.Origin.Count > 0)
     {
-        var configured = new Uri(builder.Configuration["FamilyFit:PublicUrl"] ?? "https://fit.chouteau.info").GetLeftPart(UriPartial.Authority);
+        var configured = publicUrl.GetLeftPart(UriPartial.Authority);
         if (!string.Equals(context.Request.Headers.Origin.ToString(), configured, StringComparison.OrdinalIgnoreCase)) { context.Response.StatusCode = 403; return; }
     }
     try { await next(); }
@@ -136,7 +143,7 @@ if (demo)
         await using var db = await factory.CreateDbContextAsync();
         var member = await db.Members.FirstAsync(x => x.IsAdmin);
         var device = await db.Devices.FirstAsync(x => x.MemberId == member.Id);
-        var session = new FamilyFit.Contracts.Models.BrowserSession { MemberId = member.Id, DeviceId = device.Id, ExpiresAtUtc = clock.GetUtcNow().AddHours(12) };
+        var session = new HeavyFit.Contracts.Models.BrowserSession { MemberId = member.Id, DeviceId = device.Id, ExpiresAtUtc = clock.GetUtcNow().AddHours(12) };
         db.BrowserSessions.Add(session); await db.SaveChangesAsync();
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, AuthService.Principal(member, device.Id, session.Id), new AuthenticationProperties { ExpiresUtc = session.ExpiresAtUtc });
         return Results.LocalRedirect("/");

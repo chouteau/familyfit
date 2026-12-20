@@ -8,13 +8,12 @@
     <Authorized>
         <div class="app-shell">
             <aside class="sidebar" aria-label="Navigation principale">
-                <a class="brand" href="/" aria-label="FamilyFit, accueil"><img src="assets/mascot.png" alt="" /><span>Family<span class="brand-fit">Fit</span></span></a>
+                <a class="brand" href="/" aria-label="HeavyFit, accueil"><img src="assets/heavyfit.svg" alt="" /><span>Heavy<span class="brand-fit">Fit</span></span></a>
                 <nav class="main-nav">
                     <NavLink href="/" Match="NavLinkMatch.All"><Icon Name="home" />Accueil</NavLink>
-                    <NavLink href="planning"><Icon Name="calendar" />Planning</NavLink>
+                    <NavLink href="calendrier"><Icon Name="calendar" />Calendrier</NavLink>
                     <NavLink href="membres"><Icon Name="members" />Membres</NavLink>
                     <NavLink href="equipements"><Icon Name="equipment" />Équipements</NavLink>
-                    <NavLink href="programmes"><Icon Name="program" />Programmes</NavLink>
                 </nav>
                 <div class="sidebar-bottom">
                     <strong class="family-name"><Icon Name="members" />Famille Chouteau</strong>
@@ -24,8 +23,8 @@
                 </div>
             </aside>
             <div class="main-column">
-                <header class="topbar"><span class="mobile-brand">Family<span>Fit</span></span><span class="topbar-message"><Icon Name="phone" Size="15" />@(_initialSession ? "Session administrateur initiale" : "Connexion validée sur mobile")</span>
-                    @if (Configuration.GetValue<bool>("FamilyFit:Demo")) { <span class="demo-badge">Démonstration · données fictives</span> }
+                <header class="topbar"><a class="mobile-brand" href="/" aria-label="HeavyFit, accueil"><img src="assets/heavyfit.svg" width="32" height="32" alt="" /><span>Heavy<b>Fit</b></span></a><span class="topbar-message"><Icon Name="phone" Size="15" />@(_initialSession ? "Session administrateur initiale" : "Connexion validée sur mobile")</span>
+                    @if (Configuration.GetValue<bool>("HEAVYFIT_DEMO")) { <span class="demo-badge">Démonstration · données fictives</span> }
                     @if (_member != null) { <details class="account-menu"><summary aria-label="@($"Compte de {_member.Nickname}")"><Avatar Member="_member" Class="avatar-small" /></summary><div class="account-dropdown"><strong>@_member.Nickname</strong><a href="appareils"><Icon Name="phone" Size="17" />Mes appareils</a><button class="text-button" @onclick="Logout"><Icon Name="logout" Size="17" />Se déconnecter</button></div></details> }
                 </header>
                 <main id="main-content" class="page-content">@Body</main>
@@ -47,5 +46,5 @@
         var result = await Mediator.GetDashboard(user);
         _member = result.Value?.Members.FirstOrDefault(x => x.Id.ToString() == user.FindFirstValue(ClaimTypes.NameIdentifier));
     }
-    private Task Logout() => JS.InvokeVoidAsync("familyFit.logout").AsTask();
+    private Task Logout() => JS.InvokeVoidAsync("heavyFit.logout").AsTask();
 }

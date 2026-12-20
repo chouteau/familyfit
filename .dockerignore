@@ -1,0 +1,17 @@
+**
+!global.json
+!NuGet.Config
+!src/HeavyFit.Contracts/**
+!src/HeavyFit.Core/**
+!src/Web/**
+**/bin
+**/obj
+src/Web/Data
+src/Web/data
+**/private-invitation
+**/backups
+**/*.db*
+**/*.env*
+**/*.key
+**/*.pfx
+**/*.user

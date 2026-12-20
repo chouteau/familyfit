@@ -1,13 +1,13 @@
 using System.Globalization;
-using FamilyFit.Contracts;
-using FamilyFit.Contracts.Models;
-using FamilyFit.Core.Data;
-using FamilyFit.Core.Services;
+using HeavyFit.Contracts;
+using HeavyFit.Contracts.Models;
+using HeavyFit.Core.Data;
+using HeavyFit.Core.Services;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using QRCoder;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public static class OperatorCommands
 {
@@ -15,8 +15,8 @@ public static class OperatorCommands
     {
         if (!args.Contains("--bootstrap") && !args.Contains("--recover") && !args.Contains("--backup") && !args.Contains("--login-link")) return false;
         var configuration = services.GetRequiredService<IConfiguration>();
-        if (configuration.GetValue<bool>("FamilyFit:Demo")) throw new InvalidOperationException("Les commandes d’exploitation ne s’exécutent pas sur la démonstration.");
-        var data = configuration["FamilyFit:DataDirectory"]!;
+        if (configuration.GetValue<bool>("HEAVYFIT_DEMO")) throw new InvalidOperationException("Les commandes d’exploitation ne s’exécutent pas sur la démonstration.");
+        var data = configuration["HEAVYFIT_DATA_DIRECTORY"]!;
         var factory = services.GetRequiredService<IDbContextFactory<FamilyDb>>();
         await using var db = await factory.CreateDbContextAsync();
         string? Option(string flag) { var i = Array.IndexOf(args, flag); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
@@ -25,7 +25,7 @@ public static class OperatorCommands
             var sourcePath = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
             if (!File.Exists(sourcePath)) throw new InvalidOperationException("Aucune base existante à sauvegarder.");
             var directory = Path.Combine(data, "backups"); Directory.CreateDirectory(directory);
-            var name = Option("--backup-name") ?? $"familyfit-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.db";
+            var name = Option("--backup-name") ?? $"heavyfit-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.db";
             if (Path.GetFileName(name) != name || !name.EndsWith(".db", StringComparison.Ordinal) || name.Contains("..")) throw new InvalidOperationException("Nom de sauvegarde invalide.");
             var target = Path.Combine(directory, name);
             if (File.Exists(target)) throw new InvalidOperationException("Cette sauvegarde existe déjà. Choisis un nouveau nom.");
@@ -48,7 +48,7 @@ public static class OperatorCommands
             var file = Path.Combine(directory, $"login-{Guid.NewGuid():N}.html");
             var url = System.Net.WebUtility.HtmlEncode(link.Url);
             var name = System.Net.WebUtility.HtmlEncode(link.Nickname);
-            await File.WriteAllTextAsync(file, $"<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><title>Connexion FamilyFit</title><h1>Connexion de {name}</h1><p>Lien privé valable cinq minutes, à confirmer depuis le téléphone de ce membre.</p><a href=\"{url}\">Ouvrir FamilyFit</a></html>");
+            await File.WriteAllTextAsync(file, $"<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><title>Connexion HeavyFit</title><h1>Connexion de {name}</h1><p>Lien privé valable cinq minutes, à confirmer depuis le téléphone de ce membre.</p><a href=\"{url}\">Ouvrir HeavyFit</a></html>");
             Restrict(file);
             Console.WriteLine($"Lien créé dans le fichier privé : {file}. Récupère-le localement ; supprime la copie après usage.");
             return true;
@@ -60,7 +60,7 @@ public static class OperatorCommands
             var nickname = Option("--nickname") ?? "Administrateur";
             var age = int.TryParse(Option("--age"), out var suppliedAge) ? suppliedAge : 18;
             var weight = double.TryParse(Option("--weight"), NumberStyles.Float, CultureInfo.InvariantCulture, out var suppliedWeight) ? suppliedWeight : 70;
-            var error = FamilyFit.Core.Validators.MemberValidator.Validate(new(nickname, age, weight, "À préciser dans mon profil", "Débutant", 30, "1,3,5", ""));
+            var error = HeavyFit.Core.Validators.MemberValidator.Validate(new(nickname, age, weight, "À préciser dans mon profil", "Débutant", 30, "", ""));
             if (error != null) throw new InvalidOperationException(error);
             admin = new Member { Nickname = nickname.Trim(), Age = age, WeightKg = weight, IsAdmin = true };
             db.Members.Add(admin); await db.SaveChangesAsync();
@@ -76,7 +76,7 @@ public static class OperatorCommands
         if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(privateDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         using var qr = QRCodeGenerator.GenerateQrCode(grant.QrPayload, QRCodeGenerator.ECCLevel.M);
         var path = Path.Combine(privateDirectory, $"bootstrap-{admin.Id}.html");
-        var html = $"<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Activation FamilyFit</title><body><h1>Activer le téléphone administrateur</h1><p>Invitation personnelle, valable dix minutes. Ne pas partager.</p>{new SvgQRCode(qr).GetGraphic(6)}<p>Code : <strong>{grant.Code}</strong></p><p>Serveur : {System.Net.WebUtility.HtmlEncode(configuration["FamilyFit:PublicUrl"])}</p></body></html>";
+        var html = $"<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Activation HeavyFit</title><body><h1>Activer le téléphone administrateur</h1><p>Invitation personnelle, valable dix minutes. Ne pas partager.</p>{new SvgQRCode(qr).GetGraphic(6)}<p>Code : <strong>{grant.Code}</strong></p><p>Serveur : {System.Net.WebUtility.HtmlEncode(configuration["HEAVYFIT_PUBLIC_URL"])}</p></body></html>";
         await File.WriteAllTextAsync(path, html); Restrict(path);
         Console.WriteLine($"Invitation créée dans le fichier privé : {path}. Récupère-le par SSH, active le mobile puis supprime la copie locale.");
         return true;

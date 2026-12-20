@@ -1,21 +1,21 @@
-using FamilyFit.Contracts.Models.Equipment;
+using HeavyFit.Contracts.Models.Equipment;
 using ChannelMediator;
-using FamilyFit.Contracts;
-using FamilyFit.Contracts.Models.Authentication;
-using FamilyFit.Contracts.Models.Devices;
-using FamilyFit.Contracts.Models.Family;
-using FamilyFit.Contracts.Models.Locations;
-using FamilyFit.Contracts.Models.Members;
-using FamilyFit.Contracts.Models.Programs;
-using FamilyFit.Contracts.Models.Workouts;
-using FamilyFit.Core.Data;
-using FamilyFit.Core.Services;
+using HeavyFit.Contracts;
+using HeavyFit.Contracts.Models.Authentication;
+using HeavyFit.Contracts.Models.Devices;
+using HeavyFit.Contracts.Models.Family;
+using HeavyFit.Contracts.Models.Locations;
+using HeavyFit.Contracts.Models.Members;
+using HeavyFit.Contracts.Models.Programs;
+using HeavyFit.Contracts.Models.Workouts;
+using HeavyFit.Core.Data;
+using HeavyFit.Core.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using QRCoder;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public static class ApiEndpoints
 {

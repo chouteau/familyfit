@@ -1,4 +1,4 @@
-window.familyFit = (() => {
+window.heavyFit = (() => {
   window.addEventListener('hashchange', () => {
     if (window.location.pathname === '/login' && new URLSearchParams(window.location.hash.slice(1)).has('secret')) window.location.reload();
   });
@@ -44,19 +44,12 @@ window.familyFit = (() => {
   }
   async function copy() {
     if (!currentCode) return;
-    try { await navigator.clipboard.writeText(currentCode); status('Code copié. Saisis-le dans ton application FamilyFit.'); }
+    try { await navigator.clipboard.writeText(currentCode); status('Code copié. Saisis-le dans ton application HeavyFit.'); }
     catch { status('Saisis les dix caractères du code dans ton application.'); }
   }
   async function logout() {
     const response = await fetch('/api/v1/auth/logout', { method: 'POST', headers, credentials: 'same-origin' });
     if (response.ok || response.status === 401) window.location.replace('/login');
-  }
-  function revealSelectedDay() {
-    const scroll = document.querySelector('.calendar-scroll');
-    const day = scroll?.querySelector('.selected-day');
-    if (!day) return;
-    const left = day.offsetLeft - scroll.offsetLeft - (scroll.clientWidth - day.clientWidth) / 2;
-    scroll.scrollTo({ left: Math.max(0, left), behavior: 'instant' });
   }
   async function copyText(text) { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
   async function completeBootstrap(input) {
@@ -68,5 +61,5 @@ window.familyFit = (() => {
       return problem.detail || 'Initialisation indisponible. Vérifie le code ou utilise ton lien personnel.';
     } catch { return 'Le réseau est indisponible. Vérifie ta connexion puis réessaie.'; }
   }
-  return { login: { start, stop, copy, takeLinkSecret }, logout, revealSelectedDay, copyText, completeBootstrap, revealElement: element => element?.scrollIntoView({ block: 'center' }) };
+  return { login: { start, stop, copy, takeLinkSecret }, logout, copyText, completeBootstrap, revealElement: element => element?.scrollIntoView({ block: 'center' }) };
 })();

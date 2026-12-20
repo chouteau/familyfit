@@ -1,9 +1,9 @@
 using System.Text.Encodings.Web;
-using FamilyFit.Core.Services;
+using HeavyFit.Core.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public sealed class AgentAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder, AgentAuthorization authorization)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
@@ -18,7 +18,7 @@ public sealed class AgentAuthenticationHandler(IOptionsMonitor<AuthenticationSch
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         Response.StatusCode = 401;
-        Response.Headers.WWWAuthenticate = "Bearer realm=\"FamilyFit MCP\"";
+        Response.Headers.WWWAuthenticate = "Bearer realm=\"HeavyFit MCP\"";
         return Task.CompletedTask;
     }
 }

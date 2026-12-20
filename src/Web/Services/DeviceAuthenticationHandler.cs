@@ -1,9 +1,9 @@
 using System.Text.Encodings.Web;
-using FamilyFit.Core.Services;
+using HeavyFit.Core.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public sealed class DeviceAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder, AuthService auth)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)

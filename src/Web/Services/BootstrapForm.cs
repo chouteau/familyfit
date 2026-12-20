@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using FamilyFit.Contracts.Models.Authentication;
-namespace FamilyFit.Web.Services;
+using HeavyFit.Contracts.Models.Authentication;
+namespace HeavyFit.Web.Services;
 public sealed class BootstrapForm
 {
     [Required(ErrorMessage = "Saisis le code d’initialisation."), StringLength(128, MinimumLength = 16, ErrorMessage = "Le code doit contenir entre 16 et 128 caractères.")]

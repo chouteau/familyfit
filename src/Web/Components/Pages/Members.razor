@@ -2,7 +2,7 @@
 @attribute [Authorize]
 @inherits FamilyPage
 @inject IJSRuntime JS
-<PageTitle>Les membres · FamilyFit</PageTitle>
+<PageTitle>Les membres · HeavyFit</PageTitle>
 <div class="page-heading"><div><h1>Une famille, plein d’énergies.</h1><p>Les objectifs et les progrès de chacun, au même endroit.</p></div>@if (Actor?.IsAdmin == true) { <button class="button primary" @onclick="NewMember"><Icon Name="plus" />Ajouter un membre</button> }</div>
 @if (Error != null) { <div class="notice error" role="alert">@Error</div> } @if (Message != null) { <div class="notice success" role="status">@Message</div> }
 <div class="management-grid">@foreach (var member in Data.Members) { <article class="panel profile-card"><div class="member-card-heading"><Avatar Member="member" /><div><h2>@member.Nickname</h2><span class="muted">@member.Age ans · @member.WeightKg.ToString("0.#", French) kg</span></div></div><p>@member.Goal</p><div class="equipment-tags"><span>@member.Level</span><span>@member.SessionMinutes min par séance</span></div><div class="card-actions">@if (Actor!.IsAdmin || member.Id == Actor.MemberId) { <button class="button secondary small" @onclick="() => EditMember(member)">Modifier le profil</button> }@if (Actor!.IsAdmin) { <button class="button small secondary" @onclick="() => CreateLoginLink(member)" disabled="@Busy"><Icon Name="phone" Size="17" />Créer un lien web</button><button class="button small primary" @onclick="() => Invite(member)" disabled="@Busy"><Icon Name="qr" Size="17" />Inviter son mobile</button> }</div>
@@ -13,7 +13,7 @@
 }
 @if (_invitation != null)
 {
-    <section class="panel invitation-panel"><div><h2>Invitation de @_invitedName</h2><p>À scanner dans l’application, ou saisir le code. Usage unique, valable dix minutes.</p><strong class="display-code">@_invitation.Code</strong><p class="muted">Expiration : @TimeZoneInfo.ConvertTime(_invitation.ExpiresAtUtc, FamilyCalendar.Paris).ToString("HH:mm", French)</p><button class="button secondary small" @onclick="() => _invitation = null">Masquer l’invitation</button></div><QrCode Payload="@_invitation.QrPayload" /></section>
+    <section class="panel invitation-panel"><div><h2>Invitation de @_invitedName</h2><p>Sur Android, ouvre « Synchronisation » et saisis ce code. Sur iPhone, scanne le QR code. Usage unique, valable dix minutes.</p><strong class="display-code">@_invitation.Code</strong><p class="muted">Expiration : @TimeZoneInfo.ConvertTime(_invitation.ExpiresAtUtc, FamilyCalendar.Paris).ToString("HH:mm", French)</p><button class="button secondary small" @onclick="() => _invitation = null">Masquer l’invitation</button></div><QrCode Payload="@_invitation.QrPayload" /></section>
 }
 @if (_form != null)
 {
@@ -24,8 +24,8 @@
         <label>Niveau<InputSelect @bind-Value="_form.Level"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></InputSelect></label>
         <label>Durée souhaitée (minutes)<InputNumber @bind-Value="_form.SessionMinutes" /><ValidationMessage For="() => _form.SessionMinutes" /></label>
         <label class="span-two">Objectif<InputTextArea @bind-Value="_form.Goal" rows="2" /><ValidationMessage For="() => _form.Goal" /></label>
-    </div><fieldset><legend>Jours disponibles</legend><div class="checkbox-grid">@foreach (var index in new[] { 1, 2, 3, 4, 5, 6, 0 }) { var day = index; <label class="check-option"><input type="checkbox" checked="@_form.Days.Contains(day)" @onchange="() => Toggle(_form.Days, day)" />@French.DateTimeFormat.GetDayName((DayOfWeek)day)</label> }</div></fieldset>
-        <details class="exclusion-list"><summary>Exercices à exclure du programme</summary><div class="checkbox-grid">@foreach (var exercise in Data.Exercises) { <label class="check-option"><input type="checkbox" checked="@_form.Exclusions.Contains(exercise.Id)" @onchange="() => Toggle(_form.Exclusions, exercise.Id)" />@exercise.Name</label> }</div></details>
+    </div>
+        <details class="exclusion-list"><summary>Exercices à éviter</summary><div class="checkbox-grid">@foreach (var exercise in Data.Exercises) { <label class="check-option"><input type="checkbox" checked="@_form.Exclusions.Contains(exercise.Id)" @onchange="() => Toggle(_form.Exclusions, exercise.Id)" />@exercise.Name</label> }</div></details>
         <p class="muted">L’âge, le poids et les séances sont visibles par les membres de la famille.</p><div class="form-actions"><button class="button primary" type="submit" disabled="@Busy">Enregistrer le profil</button><button class="button secondary" type="button" @onclick="() => _form = null">Annuler</button></div>
     </EditForm></section>
 }
@@ -33,9 +33,9 @@
     private MemberLoginLinkCreated? _loginLink;
     private ElementReference _linkPanel;
     private bool _revealLink;
-    protected override async Task OnAfterRenderAsync(bool firstRender) { if (_revealLink) { _revealLink = false; await JS.InvokeVoidAsync("familyFit.revealElement", _linkPanel); } }
+    protected override async Task OnAfterRenderAsync(bool firstRender) { if (_revealLink) { _revealLink = false; await JS.InvokeVoidAsync("heavyFit.revealElement", _linkPanel); } }
     private async Task CreateLoginLink(Member member) { if (Busy) return; Busy = true; Message = null; try { var result = await Mediator.CreateMemberLoginLink(User, member.Id, Cancellation); Error = result.Error; _loginLink = result.Value; _revealLink = result.Success; _invitation = null; } finally { Busy = false; } }
-    private async Task CopyLoginLink() { if (_loginLink != null) Message = await JS.InvokeAsync<bool>("familyFit.copyText", _loginLink.Url) ? "Lien copié." : "Sélectionne le lien pour le copier."; }
+    private async Task CopyLoginLink() { if (_loginLink != null) Message = await JS.InvokeAsync<bool>("heavyFit.copyText", _loginLink.Url) ? "Lien copié." : "Sélectionne le lien pour le copier."; }
     private MemberForm? _form;
     private InvitationGrant? _invitation;
     private string? _invitedName;

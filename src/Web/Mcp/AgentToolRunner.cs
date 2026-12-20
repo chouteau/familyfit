@@ -1,13 +1,13 @@
 using System.Security.Claims;
 using System.Text.Json;
 using ChannelMediator;
-using FamilyFit.Contracts;
-using FamilyFit.Contracts.Models;
-using FamilyFit.Contracts.Models.Agents;
-using FamilyFit.Core.Services;
+using HeavyFit.Contracts;
+using HeavyFit.Contracts.Models;
+using HeavyFit.Contracts.Models.Agents;
+using HeavyFit.Core.Services;
 using ModelContextProtocol.Protocol;
 
-namespace FamilyFit.Web.Mcp;
+namespace HeavyFit.Web.Mcp;
 
 public sealed class AgentToolRunner(IMediator mediator, AuthService auth)
 {

@@ -1,0 +1,65 @@
+name: heavyfit
+
+services:
+  web:
+    container_name: heavyfit
+    image: ghcr.io/chouteau/heavyfit:latest
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: "${HEAVYFIT_DOMAIN:?required};localhost;127.0.0.1"
+      HEAVYFIT_PUBLIC_URL: "https://${HEAVYFIT_DOMAIN:?required}"
+      HEAVYFIT_DEMO: "false"
+      HEAVYFIT_DATA_DIRECTORY: /data
+      HEAVYFIT_BOOTSTRAP_CODE: "${HEAVYFIT_BOOTSTRAP_CODE?set explicitly, empty to disable}"
+      ReverseProxy__KnownProxies__0: "${HEAVYFIT_PROXY_IP:?required}"
+      MCP_API_KEY: "${HEAVYFIT_MCP_API_KEY?set explicitly, empty to disable}"
+      MCP_READ_ONLY: "${HEAVYFIT_MCP_READ_ONLY:?required}"
+    volumes:
+      - heavyfit-data:/data
+    expose:
+      - "8080"
+    networks:
+      traefik:
+        ipv4_address: "${HEAVYFIT_WEB_IP:?required}"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${HEAVYFIT_NETWORK:?required}"
+      traefik.http.routers.heavyfit.rule: "Host(`${HEAVYFIT_DOMAIN:?required}`)"
+      traefik.http.routers.heavyfit.entrypoints: "${HEAVYFIT_HTTPS_ENTRYPOINT:?required}"
+      traefik.http.routers.heavyfit.tls: "true"
+      traefik.http.routers.heavyfit.tls.certresolver: "${HEAVYFIT_CERTRESOLVER:?required}"
+      traefik.http.routers.heavyfit.service: heavyfit
+      traefik.http.services.heavyfit.loadbalancer.server.port: "8080"
+      traefik.http.services.heavyfit.loadbalancer.server.scheme: http
+      traefik.http.services.heavyfit.loadbalancer.passhostheader: "true"
+      traefik.http.routers.heavyfit-http.rule: "Host(`${HEAVYFIT_DOMAIN:?required}`)"
+      traefik.http.routers.heavyfit-http.entrypoints: "${HEAVYFIT_HTTP_ENTRYPOINT:?required}"
+      traefik.http.routers.heavyfit-http.service: heavyfit
+      traefik.http.routers.heavyfit-http.middlewares: heavyfit-https
+      traefik.http.middlewares.heavyfit-https.redirectscheme.scheme: https
+      traefik.http.middlewares.heavyfit-https.redirectscheme.permanent: "true"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  heavyfit-data:
+    external: true
+    name: "${HEAVYFIT_DATA_VOLUME:?required}"
+
+networks:
+  traefik:
+    external: true
+    name: "${HEAVYFIT_NETWORK:?required}"

@@ -1,0 +1,100 @@
+name: HeavyFit Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/web.yml'
+      - '.dockerignore'
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - 'deploy/**'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'HeavyFit.sln'
+      - 'src/HeavyFit.*/**'
+      - 'src/Web/**'
+      - 'tests/HeavyFit.Tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heavyfit-web-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/chouteau/heavyfit
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Validate Compose and test the server
+        run: |
+          docker compose --env-file deploy/example.env config --quiet
+          if HEAVYFIT_DOMAIN='' docker compose --env-file deploy/example.env config --quiet 2>/dev/null; then
+            echo "Missing HEAVYFIT_DOMAIN should fail validation"
+            exit 1
+          fi
+          dotnet test HeavyFit.sln --configuration Release
+      - name: Build and verify the production image
+        run: |
+          set -euo pipefail
+          docker build --build-arg REVISION="$GITHUB_SHA" -t "$IMAGE:sha-$GITHUB_SHA" .
+          docker run --detach --name heavyfit-ci --read-only --tmpfs /tmp:rw,size=67108864 \
+            --cap-drop ALL --security-opt no-new-privileges --publish 127.0.0.1:5088:8080 \
+            --volume heavyfit-ci-data:/data --env HEAVYFIT_PUBLIC_URL=https://localhost "$IMAGE:sha-$GITHUB_SHA"
+          base=http://127.0.0.1:5088
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 -D headers "$base/health"
+          grep -Fi "X-HeavyFit-Revision: $GITHUB_SHA" headers
+          curl -fsS "$base/login" -o login.html
+          grep -Fq 'assets/heavyfit.svg' login.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/v1/family")" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/demo")" = 404
+      - name: Publish the verified image to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
+  deploy:
+    needs: web
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HEAVYFIT_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions: {}
+    steps:
+      - name: Redeploy HeavyFit in Arcane
+        env:
+          WEBHOOK: ${{ secrets.HEAVYFIT_DEPLOY_WEBHOOK }}
+        run: curl --fail --silent --max-time 180 --output /dev/null --request POST "${WEBHOOK:?}"
+      - name: Verify the deployed revision
+        env:
+          PUBLIC_URL: ${{ vars.HEAVYFIT_PUBLIC_URL }}
+        run: |
+          for attempt in {1..45}; do
+            if curl -fsS --max-time 6 -D headers -o health "${PUBLIC_URL:?}/health?sha=$GITHUB_SHA" &&
+               grep -Fxq Healthy health && grep -Fiq "X-HeavyFit-Revision: $GITHUB_SHA" headers; then
+              echo "Healthy at $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 4
+          done
+          exit 1

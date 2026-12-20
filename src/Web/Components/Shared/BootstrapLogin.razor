@@ -1,6 +1,6 @@
 @inject IJSRuntime JS
-<PageTitle>Première connexion · FamilyFit</PageTitle>
-<main class="login-page"><a class="brand login-brand" href="/"><img src="assets/mascot.png" alt="" /><span>Family<span class="brand-fit">Fit</span></span></a>
+<PageTitle>Première connexion · HeavyFit</PageTitle>
+<main class="login-page"><a class="brand login-brand" href="/"><img src="assets/heavyfit.svg" alt="" /><span>Heavy<span class="brand-fit">Fit</span></span></a>
     <section class="login-panel panel"><div class="login-intro"><span class="large-icon"><Icon Name="shield" Size="34" /></span><h1>Bienvenue dans la famille.</h1><p>Saisis le code d’initialisation pour ouvrir la première session administrateur.</p></div>
     <EditForm Model="_form" OnValidSubmit="Connect" FormName="admin-bootstrap"><DataAnnotationsValidator />
         <div class="form-grid bootstrap-fields">
@@ -26,7 +26,7 @@
     {
         if (_busy) return;
         _busy = true; _error = null;
-        try { _error = await JS.InvokeAsync<string?>("familyFit.completeBootstrap", _form.Input()); }
+        try { _error = await JS.InvokeAsync<string?>("heavyFit.completeBootstrap", _form.Input()); }
         finally { _busy = false; }
     }
 }

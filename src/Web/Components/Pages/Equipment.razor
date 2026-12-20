@@ -1,12 +1,12 @@
 @page "/equipements"
 @attribute [Authorize]
 @inherits FamilyPage
-@using FamilyFit.Contracts.Models.Equipment
+@using HeavyFit.Contracts.Models.Equipment
 
-<PageTitle>Les équipements · FamilyFit</PageTitle>
-<HeadContent><link rel="stylesheet" href="@Assets["FamilyFit.Web.styles.css"]" /></HeadContent>
+<PageTitle>Les équipements · HeavyFit</PageTitle>
+<HeadContent><link rel="stylesheet" href="@Assets["HeavyFit.Web.styles.css"]" /></HeadContent>
 <div class="page-heading">
-    <div><h1>À chacun sa salle de sport.</h1><p>Un programme qui s’adapte au matériel réellement disponible.</p></div>
+    <div><h1>À chacun sa salle de sport.</h1><p>Retrouve le matériel disponible dans chaque lieu.</p></div>
     <button class="button primary" @onclick="NewLocation"><Icon Name="plus" />Ajouter un lieu</button>
 </div>
 @if (Error != null) { <div class="notice error" role="alert">@Error</div> }
@@ -76,7 +76,7 @@
                     }
                 </div>
             </fieldset>
-            <p class="muted equipment-note">Coche uniquement le matériel réellement présent dans ce lieu. Le nom d’une salle ne préremplit pas son équipement. Après un changement, fais vérifier les programmes à venir par l’administrateur.</p>
+            <p class="muted equipment-note">Coche uniquement le matériel réellement présent dans ce lieu. Le nom d’une salle ne préremplit pas son équipement.</p>
             <div class="form-actions">
                 <button class="button primary" type="submit" disabled="@(Busy || _catalogue.Count == 0)">Enregistrer le lieu</button>
                 <button class="button secondary" type="button" @onclick="CloseEditor">Annuler</button>

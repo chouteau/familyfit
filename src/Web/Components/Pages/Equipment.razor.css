@@ -1,5 +1,5 @@
-.equipment-tag{border:0;border-radius:9px;background:#f5f6f1;color:#4e5c49;padding:8px 11px;font-size:.79rem;text-align:left;overflow-wrap:anywhere}
-.equipment-tag:hover{background:var(--green-soft);color:var(--green-hover)}
+.equipment-tag{border:0;border-radius:9px;background:var(--raised);color:var(--ink);padding:8px 11px;font-size:.79rem;text-align:left;overflow-wrap:anywhere}
+.equipment-tag:hover{background:var(--accent-soft);color:var(--accent-hover)}
 .location-edit{margin-top:12px}
 .equipment-editor{max-width:1150px}
 .equipment-list{display:flex;flex-direction:column}
@@ -13,7 +13,7 @@
 .equipment-description,.equipment-muscles{font-size:.87rem;line-height:1.5;font-weight:400;color:var(--muted)}
 .equipment-muscles b{font-weight:800;color:var(--ink)}
 .equipment-availability{font-size:.79rem;font-weight:400;color:var(--muted)}
-.equipment-details-link{border:0;padding:10px 0;background:transparent;color:var(--green-hover);font-weight:800;text-decoration:underline;text-underline-offset:3px;flex-shrink:0}
+.equipment-details-link{border:0;padding:10px 0;background:transparent;color:var(--accent-hover);font-weight:800;text-decoration:underline;text-underline-offset:3px;flex-shrink:0}
 .equipment-details-link:hover{text-decoration-thickness:2px}
 .equipment-note{font-size:.88rem;line-height:1.6;max-width:85ch}
 .equipment-detail{display:grid;grid-template-columns:minmax(180px,32%) minmax(0,1fr);gap:28px;padding:24px;margin-top:26px}
@@ -24,7 +24,7 @@
 .equipment-detail-copy h3{font-size:.94rem;margin:18px 0 7px}
 .equipment-detail-copy p{font-size:.93rem;line-height:1.6;max-width:70ch;white-space:pre-line}
 .equipment-muscle-tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
-.equipment-muscle-tags li{background:var(--green-soft);color:var(--green-hover);border-radius:7px;padding:5px 10px;font-size:.85rem;font-weight:750}
+.equipment-muscle-tags li{background:var(--accent-soft);color:var(--accent-hover);border-radius:7px;padding:5px 10px;font-size:.85rem;font-weight:750}
 @media(max-width:800px){
     .equipment-row{gap:10px;align-items:flex-start;flex-wrap:wrap;padding:18px 0}
     .equipment-choice{gap:12px;align-items:flex-start;width:100%;flex-basis:100%}

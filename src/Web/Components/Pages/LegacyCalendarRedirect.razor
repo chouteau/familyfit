@@ -1,0 +1,11 @@
+@page "/planning"
+@page "/planning/{MemberId:guid}"
+@page "/programmes"
+@attribute [Authorize]
+@inject NavigationManager Navigation
+
+@code {
+    [Parameter] public Guid? MemberId { get; set; }
+    protected override void OnParametersSet() =>
+        Navigation.NavigateTo(MemberId is { } id ? $"/calendrier/{id}" : "/calendrier", replace: true);
+}

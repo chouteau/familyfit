@@ -1,17 +1,17 @@
-using FamilyFit.Contracts.Models.Exercises;
-using FamilyFit.Contracts.Models.Equipment;
+using HeavyFit.Contracts.Models.Exercises;
+using HeavyFit.Contracts.Models.Equipment;
 using System.ComponentModel;
 using System.Security.Claims;
 using ChannelMediator;
-using FamilyFit.Contracts;
-using FamilyFit.Contracts.Models.Locations;
-using FamilyFit.Contracts.Models.Members;
-using FamilyFit.Contracts.Models.Programs;
-using FamilyFit.Contracts.Models.Workouts;
+using HeavyFit.Contracts;
+using HeavyFit.Contracts.Models.Locations;
+using HeavyFit.Contracts.Models.Members;
+using HeavyFit.Contracts.Models.Programs;
+using HeavyFit.Contracts.Models.Workouts;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
-namespace FamilyFit.Web.Mcp;
+namespace HeavyFit.Web.Mcp;
 
 [McpServerToolType]
 public sealed class FamilyWriteTools(AgentToolRunner runner, IMediator mediator)

@@ -1,8 +1,8 @@
-using FamilyFit.Core.Data;
+using HeavyFit.Core.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public sealed class DatabaseHealthCheck(IDbContextFactory<FamilyDb> factory) : IHealthCheck
 {

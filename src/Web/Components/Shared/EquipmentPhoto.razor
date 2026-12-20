@@ -1,4 +1,4 @@
-@using FamilyFit.Contracts.Models.Equipment
+@using HeavyFit.Contracts.Models.Equipment
 @if (Equipment.ImageUrl is { } url && !_failed)
 {
     <img class="equipment-photo" src="@url" alt="@(Detailed ? $"Photo de l’équipement : {Equipment.Name}" : "")" loading="lazy" decoding="async" @onerror="() => _failed = true" />

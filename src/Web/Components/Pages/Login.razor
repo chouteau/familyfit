@@ -1,16 +1,17 @@
 @page "/login"
 @attribute [AllowAnonymous]
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 @inject IMediator Mediator
 @inject IHttpContextAccessor HttpContext
 @implements IAsyncDisposable
 @if (_preview != null)
 {
-<PageTitle>Connexion avec ton mobile · FamilyFit</PageTitle>
-<main class="login-page"><a class="brand login-brand" href="/"><img src="assets/mascot.png" alt="" /><span>Family<span class="brand-fit">Fit</span></span></a>
-    <section class="login-panel panel" data-login><div class="login-intro"><span class="large-icon"><Icon Name="phone" Size="34" /></span><h1>Bonjour @_preview.Nickname.</h1><p>Ce lien est réservé à ton profil. Scanne ce QR code avec ton application FamilyFit, puis confirme la connexion sur ton téléphone.</p></div>
+<PageTitle>Connexion avec ton mobile · HeavyFit</PageTitle>
+<main class="login-page"><a class="brand login-brand" href="/"><img src="assets/heavyfit.svg" alt="" /><span>Heavy<span class="brand-fit">Fit</span></span></a>
+    <section class="login-panel panel" data-login><div class="login-intro"><span class="large-icon"><Icon Name="phone" Size="34" /></span><h1>Bonjour @_preview.Nickname.</h1><p>Ce lien est réservé à ton profil. Sur Android, ouvre « Synchronisation » puis « Connexion au site ». Sur iPhone, scanne le QR code avec HeavyFit.</p></div>
         <div class="login-qr" id="login-qr" role="img" aria-label="QR code de connexion"><span class="loading">Préparation du QR code…</span></div>
-        <p class="muted">Tu peux aussi saisir ce code dans l’application :</p><button class="login-code" id="login-code" aria-label="Copier le code de connexion" @onclick="CopyCode">—</button>
+        <p class="muted">Code à saisir dans l’application</p><button class="login-code" id="login-code" aria-label="Copier le code de connexion" @onclick="CopyCode">—</button>
         <p id="login-status" class="login-status" role="status" aria-live="polite">En attente de ton application…</p><button class="button secondary" @onclick="Refresh"><Icon Name="sync" Size="18" />Nouveau code</button>
         <p class="invitation-note">Seul le téléphone associé à @_preview.Nickname peut confirmer. Ce lien expire cinq minutes après sa création.</p>
     </section><p class="login-reassurance"><Icon Name="shield" Size="18" />Aucun mot de passe à retenir. Ton téléphone reste sous ton contrôle.</p>
@@ -20,7 +21,64 @@ else if (_bootstrap?.Available == true)
 {
     <BootstrapLogin NeedsProfile="_bootstrap.NeedsProfile" />
 }
+else
+{
+    <PageTitle>Connexion · HeavyFit</PageTitle>
+    <main class="login-page">
+        <a class="brand login-brand" href="/"><img src="assets/heavyfit.svg" alt="" /><span>Heavy<span class="brand-fit">Fit</span></span></a>
+        <section class="login-panel panel">
+            <div class="login-intro">
+                <h1>Connexion à HeavyFit</h1>
+                <p>Ouvre le lien personnel reçu de ton administrateur ou colle-le ici. Tu confirmeras la connexion sur ton téléphone.</p>
+            </div>
+            <form class="personal-login" @onsubmit="OpenLink" @onsubmit:preventDefault>
+                <label for="personal-link">Lien personnel</label>
+                <input id="personal-link" type="password" inputmode="url" autocomplete="off" spellcheck="false"
+                       maxlength="512" required placeholder="Colle ton lien ici" @bind="_pastedLink" aria-describedby="link-error" />
+                <div id="link-error" role="alert" class="validation-message">@_error</div>
+                <button class="button primary" type="submit" disabled="@_busy">Continuer <Icon Name="arrow" Size="18" /></button>
+            </form>
+            <p class="invitation-note">Besoin d’un lien ? L’administrateur peut en créer un dans <strong>Membres</strong> avec <strong>Créer un lien web</strong>. Il est valable cinq minutes.</p>
+        </section>
+    </main>
+}
 @code {
+    private string _pastedLink = "";
+    private string? _error;
+    private bool _busy;
+
+    private async Task OpenLink()
+    {
+        if (_busy) return;
+        var raw = _pastedLink.Trim();
+        _pastedLink = "";
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var link) ||
+            link.GetLeftPart(UriPartial.Path) != Navigation.ToAbsoluteUri("/login").AbsoluteUri ||
+            !link.Fragment.StartsWith("#secret=", StringComparison.Ordinal) || link.Query.Length != 0)
+        {
+            _error = "Lien invalide. Colle le lien complet de ce site.";
+            return;
+        }
+        await Preview(link.Fragment["#secret=".Length..]);
+    }
+
+    private async Task Preview(string secret)
+    {
+        _busy = true;
+        try
+        {
+            _preview = (await Mediator.PreviewMemberLoginLink(secret, _browserSecret)).Value;
+            if (_preview == null)
+            {
+                _error = "Ce lien est invalide, expiré ou déjà utilisé. Demande un nouveau lien.";
+                return;
+            }
+            _linkSecret = secret;
+            _start = true;
+        }
+        finally { _busy = false; }
+    }
+
     private BootstrapStatus? _bootstrap;
     private MemberLoginPreview? _preview;
     private string? _linkSecret;
@@ -31,14 +89,14 @@ else if (_bootstrap?.Available == true)
     {
         if (firstRender)
         {
-            _linkSecret = await JS.InvokeAsync<string?>("familyFit.login.takeLinkSecret");
-            if (string.IsNullOrEmpty(_linkSecret)) return;
-            _preview = (await Mediator.PreviewMemberLoginLink(_linkSecret, _browserSecret)).Value;
-            if (_preview != null) { _start = true; StateHasChanged(); }
+            var secret = await JS.InvokeAsync<string?>("heavyFit.login.takeLinkSecret");
+            if (string.IsNullOrEmpty(secret)) return;
+            await Preview(secret);
+            StateHasChanged();
         }
         else if (_start) { _start = false; await Refresh(); }
     }
-    private Task Refresh() => JS.InvokeVoidAsync("familyFit.login.start", _linkSecret).AsTask();
-    private Task CopyCode() => JS.InvokeVoidAsync("familyFit.login.copy").AsTask();
-    public async ValueTask DisposeAsync() { try { await JS.InvokeVoidAsync("familyFit.login.stop"); } catch (JSDisconnectedException) { } catch (InvalidOperationException) { } }
+    private Task Refresh() => JS.InvokeVoidAsync("heavyFit.login.start", _linkSecret).AsTask();
+    private Task CopyCode() => JS.InvokeVoidAsync("heavyFit.login.copy").AsTask();
+    public async ValueTask DisposeAsync() { try { await JS.InvokeVoidAsync("heavyFit.login.stop"); } catch (JSDisconnectedException) { } catch (InvalidOperationException) { } }
 }

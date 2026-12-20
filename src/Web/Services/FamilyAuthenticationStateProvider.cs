@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using FamilyFit.Contracts;
-using FamilyFit.Core.Services;
+using HeavyFit.Contracts;
+using HeavyFit.Core.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 
-namespace FamilyFit.Web.Services;
+namespace HeavyFit.Web.Services;
 
 public sealed class FamilyAuthenticationStateProvider(ILoggerFactory loggerFactory, IServiceScopeFactory scopes) : RevalidatingServerAuthenticationStateProvider(loggerFactory)
 {

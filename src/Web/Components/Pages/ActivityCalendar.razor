@@ -1,0 +1,104 @@
+@page "/calendrier"
+@page "/calendrier/{MemberId:guid}"
+@attribute [Authorize]
+@inherits FamilyPage
+
+<PageTitle>Calendrier · HeavyFit</PageTitle>
+<div class="page-heading"><div><h1>Calendrier</h1><p>Les séances réalisées, à la date de leur début. Heures de Paris.</p></div></div>
+@if (Error != null) { <div class="notice error" role="alert">@Error</div> }
+@if (Loading) { <div class="loading" role="status">Chargement des séances…</div> }
+else if (Data.Members.FirstOrDefault(m => m.Id == (MemberId ?? Actor.MemberId)) is { } member)
+{
+    var sessions = History.ByMember[member.Id];
+    var last = sessions.FirstOrDefault();
+    var selected = DateOnly.TryParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        && date <= Today ? date : last?.Date ?? Today;
+    var month = selected.AddDays(1 - selected.Day);
+    var days = sessions.Where(s => s.Date.Year == selected.Year && s.Date.Month == selected.Month).ToLookup(s => s.Date);
+    <nav class="member-selector" aria-label="Choisir un membre">
+        @foreach (var item in Data.Members)
+        {
+            <a class="member-chip @(item.Id == member.Id ? "selected" : "")" href="@($"calendrier/{item.Id}")" aria-current="@(item.Id == member.Id ? "page" : null)">
+                <Avatar Member="item" Class="avatar-small" />@item.Nickname
+            </a>
+        }
+    </nav>
+    <div class="history-layout">
+        <section class="panel month-panel" aria-label="Calendrier de @member.Nickname">
+            <div class="month-nav">
+                <button class="icon-button" disabled="@(month == DateOnly.MinValue)" aria-label="Mois précédent" @onclick="() => Select(member.Id, month.AddDays(-1))"><Icon Name="chevron-left" /></button>
+                <h2>@month.ToString("MMMM yyyy", French)</h2>
+                <button class="icon-button" disabled="@(month.AddMonths(1) > Today)" aria-label="Mois suivant" @onclick="() => Select(member.Id, month.AddMonths(1))"><Icon Name="chevron-right" /></button>
+            </div>
+            <div class="month-grid">
+                @foreach (var day in new[] { "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim" }) { <span>@day</span> }
+                @for (var i = 0; i < DateTime.DaysInMonth(month.Year, month.Month); i++)
+                {
+                    var day = month.AddDays(i);
+                    var count = days[day].Count();
+                    <button class="month-day @(count > 0 ? "active-date" : "")" style="grid-column:@(((int)day.DayOfWeek + 6) % 7 + 1)"
+                            aria-pressed="@(selected == day ? "true" : "false")" aria-current="@(day == Today ? "date" : null)"
+                            aria-label="@($"{day.ToString("D", French)}, {SessionCount(count)}")" disabled="@(day > Today)" @onclick="() => Select(member.Id, day)">
+                        @day.Day
+                        @if (count > 0) { <i aria-hidden="true"></i> }
+                    </button>
+                }
+            </div>
+            <div class="month-footer">
+                <span>@SessionCount(days.Sum(d => d.Count())) ce mois</span>
+                <button class="text-link" @onclick="() => Select(member.Id, Today)">Aujourd’hui</button>
+            </div>
+        </section>
+        <section class="history-detail" aria-live="polite">
+            <h2>@selected.ToString("dddd d MMMM yyyy", French)</h2>
+            @if (!days.Contains(selected))
+            {
+                <div class="panel session-panel">
+                    <p class="muted">@(last == null ? $"Aucune séance reçue pour {member.Nickname}." : "Aucune séance enregistrée ce jour-là.")</p>
+                    @if (last != null) { <a class="text-link" href="@RecordedSession.Url(member.Id, last.Date)">Dernière séance du @last.Date.ToString("d MMMM", French) <Icon Name="arrow" Size="16" /></a> }
+                </div>
+            }
+            @foreach (var session in days[selected])
+            {
+                <article class="panel session-panel" @key="session.Result.Id">
+                    <div class="session-time"><Icon Name="clock" Size="16" />@session.Start.ToString("HH:mm") · @Duration((int)(session.Result.FinishedAtUtc - session.Start).TotalSeconds)
+                        @if (session.Result.Status == "partial") { <span>Partielle</span> }
+                    </div>
+                    <h3>@session.Title</h3>
+                    @if (session.Result.DeviceName is { } device) { <small class="muted">@device</small> }
+                    <ul>
+                        @foreach (var exercise in session.Exercises)
+                        {
+                            <li><span>@ExerciseName(exercise)</span><strong>@Metrics(exercise)</strong></li>
+                        }
+                    </ul>
+                </article>
+            }
+        </section>
+    </div>
+}
+else { <a class="text-link" href="calendrier">Revenir à mon calendrier</a> }
+
+@code {
+    [Parameter] public Guid? MemberId { get; set; }
+    [SupplyParameterFromQuery(Name = "date")] public string? Date { get; set; }
+    private void Select(Guid id, DateOnly date) => Navigation.NavigateTo(RecordedSession.Url(id, date), replace: true);
+    private string ExerciseName(ExercisePerformance e) => !string.IsNullOrWhiteSpace(e.Name) ? e.Name :
+        Data.Exercises.FirstOrDefault(x => x.Id == e.ExerciseId)?.Name ?? e.ExerciseId;
+    private static string SessionCount(int n) => n switch { 0 => "Aucune séance", 1 => "1 séance", _ => $"{n} séances" };
+    private static string Duration(int seconds) => seconds switch
+    {
+        < 60 => $"{seconds} s",
+        _ when seconds % 60 == 0 => $"{seconds / 60} min",
+        _ => $"{seconds / 60} min {seconds % 60} s"
+    };
+    private static string Metrics(ExercisePerformance e)
+    {
+        List<string> parts = [];
+        if (e.CompletedSets > 1) parts.Add($"{e.CompletedSets} séries");
+        if (e.Repetitions is { } reps) parts.Add($"{reps} rép.");
+        if (e.DurationSeconds is > 0) parts.Add(Duration(e.DurationSeconds.Value));
+        if (e.WeightKg is > 0) parts.Add($"{e.WeightKg.Value.ToString("0.##", French)} kg");
+        return parts.Count == 0 ? "1 série" : string.Join(" · ", parts);
+    }
+}
